@@ -126,6 +126,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.fa{font-weig
 .ac.si{background:var(--okbg);color:#1d6b52}.ac.rv{background:var(--warnbg);color:#8a5d06}.ac.no{background:#fff;border-color:var(--line);color:var(--ink3);font-weight:500}.ac.ft{background:var(--metabg);color:#1b5a8f}
 a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 #cen{max-height:620px}
+.xl{align-self:flex-end;border:1px solid #1d6b52;background:#1d6b52;color:#fff;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer}.xl:hover{background:#17573f}
+@media(max-width:760px){.xl{grid-column:1/-1;width:100%}}
 @media(max-width:760px){.co{grid-template-columns:1fr;gap:6px}.sl{justify-content:flex-start}.ac{font-size:12.5px;padding:3px 8px}}
 @media print{#cen{max-height:none}}
 @media print{#gate,.noprint,.tg,.modbar{display:none!important}body{background:#fff}.module{box-shadow:none;break-inside:avoid}}
@@ -203,7 +205,7 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       <label>Profesional<select id="cProf"></select></label>
       <label>Actividad<select id="cAct"></select></label>
       <label>Sistema<input type="text" id="cTxt" placeholder="Buscar"></label>
-      <label>Orden<select id="cOrd"><option value="nom">Municipio (A–Z)</option><option value="mas">Más cumplido primero</option><option value="menos">Menos cumplido primero</option></select></label><label class="chk"><input type="checkbox" id="cPen"> Solo pendientes</label></div>
+      <label>Orden<select id="cOrd"><option value="nom">Municipio (A–Z)</option><option value="mas">Más cumplido primero</option><option value="menos">Menos cumplido primero</option></select></label><label class="chk"><input type="checkbox" id="cPen"> Solo pendientes</label><button type="button" class="xl" id="cXls" title="Descarga en Excel lo que muestran los filtros">Exportar a Excel</button></div>
       <div class="legend"><span><span class="ac si">✔ 7.2 · acta</span> Con acta: abre el PDF en Drive</span><span><span class="ac rv">⚠ 7.9 · acta</span> Con acta, por revisar</span><span><span class="ac no">○ 7.6</span> Pendiente</span><span><span class="ac ft">Fotos</span> Registro fotográfico</span></div>
       <div class="scroll" id="cen"></div>
     </div></section>
@@ -321,7 +323,7 @@ function initCenso(){
   $('cMun').innerHTML='<option value="">Todos</option>'+Object.keys(M).sort(function(a,b){return String(M[a]).localeCompare(String(M[b]),'es')}).map(function(k){return '<option value="'+esc(k)+'">'+esc(M[k])+'</option>'}).join('');
   $('cProf').innerHTML='<option value="">Todos</option>'+Object.keys(P).filter(function(k){return k&&P[k]}).sort(function(a,b){return String(P[a]).localeCompare(String(P[b]),'es')}).map(function(k){return '<option value="'+esc(k)+'">'+esc(P[k])+'</option>'}).join('');
   $('cAct').innerHTML='<option value="">Todas</option>'+Object.keys(A).sort(function(a,b){return actNum(a)-actNum(b)}).map(function(a){return '<option>'+esc(a)+'</option>'}).join('');
-  ['cMun','cProf','cAct','cPen','cOrd'].forEach(function(i){$(i).onchange=censo});$('cTxt').oninput=censo;censo();
+  ['cMun','cProf','cAct','cPen','cOrd'].forEach(function(i){$(i).onchange=censo});$('cTxt').oninput=censo;$('cXls').onclick=exportarCenso;censo();
 }
 function censo(){
   var mk=$('cMun').value,pid=$('cProf').value,ac=$('cAct').value,q=norm($('cTxt').value),pen=$('cPen').checked;
@@ -344,6 +346,55 @@ function censo(){
   if(F.length){h+='<div class="cg">Fuera del censo<span>7.8 no tiene censo · acueductos no censados</span></div>';
     F.forEach(function(g){h+='<div class="co"><div class="on">'+esc(g.nombre)+'<small>'+esc(g.mun+' · '+g.motivo)+'</small></div><div class="sl">'+g.actas.map(pastilla).join('')+fotos(g.actas)+'</div></div>'})}
   $('cen').innerHTML=h||'<p class="empty">Sin objetos para este filtro.</p>';
+  VISTA={orden:orden,G:G,F:F};
+}
+var VISTA=null;
+// ---- Exportar a Excel (.xlsx propio, sin librerías externas) ----
+function exportarCenso(){
+  if(!VISTA)return;
+  var filas=[['Municipio','Profesional','Código objeto','Sistema / establecimiento','Localidades','Zona','Actividad','Nombre de la actividad','Estado','N.º acta','Fecha visita','Estado SISA','Nota','Acta (Drive)','Fotos (Drive)']];
+  var res=[['Municipio','Profesional','Objetos del censo','Con al menos un acta','% con acta','Casillas','Casillas con acta','% casillas']];
+  function fila(mun,prof,id,nom,loc,zona,c,a){var u=a?urlDrive(a.url):'',f=a?urlDrive(a.fotos):'';
+    filas.push([mun,prof,id,nom,loc,zona,c,nombreAct(c),a?(a.nota?'Con acta - por revisar':'Con acta'):'Pendiente',a?a.acta:'',a?a.fecha:'',a?(a.estado==='DIGITADA'?'Digitada':'Sin digitar'):'',a?a.nota:'',u?{url:u,t:'Abrir acta'}:'',f?{url:f,t:'Ver fotos'}:''])}
+  VISTA.orden.forEach(function(k){var L=VISTA.G[k],cas=0,con=0,hechos=0,prof=profNom(L[0].pid,L[0].prof);
+    L.forEach(function(o){var p=profNom(o.pid,o.prof);if(o.actas.length)hechos++;
+      casillas(o).forEach(function(c){var A=o.actas.filter(function(a){return a.act===c});cas++;if(A.length)con++;
+        if(A.length)A.forEach(function(a){fila(o.mun,p,o.id,o.nombre,o.loc,o.zona,c,a)});else fila(o.mun,p,o.id,o.nombre,o.loc,o.zona,c,null)})});
+    res.push([L[0].mun,prof,L.length,hechos,L.length?hechos/L.length:0,cas,con,cas?con/cas:0])});
+  VISTA.F.forEach(function(g){g.actas.forEach(function(a){fila(g.mun,profNom(a.pid,a.prof),'(fuera del censo)',g.nombre,g.motivo,'',a.act,a)})});
+  var nombre='PAER_censo_soportes_corte_'+D.meta.corte+'.xlsx';
+  descargar(xlsx([{n:'Censo y soportes',r:filas,w:[16,22,13,52,34,9,9,44,20,13,12,12,30,13,12],pct:[]},{n:'Resumen municipio',r:res,w:[18,24,12,14,10,10,12,11],pct:[4,7]}]),nombre);
+}
+function descargar(blob,nombre){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function xe(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
+function col(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function hoja(h){var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+
+  h.w.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols><sheetData>';
+  h.r.forEach(function(r,ri){x+='<row r="'+(ri+1)+'">';r.forEach(function(v,ci){var ref=col(ci)+(ri+1);
+    if(ri===0)x+='<c r="'+ref+'" t="inlineStr" s="1"><is><t>'+xe(v)+'</t></is></c>';
+    else if(v&&typeof v==='object')x+='<c r="'+ref+'" t="str" s="3"><f>HYPERLINK("'+xe(v.url).replace(/&quot;/g,'')+'","'+xe(v.t)+'")</f><v>'+xe(v.t)+'</v></c>';
+    else if(typeof v==='number')x+='<c r="'+ref+'"'+(h.pct.indexOf(ci)>-1?' s="2"':'')+'><v>'+v+'</v></c>';
+    else if(v!==''&&v!=null)x+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'});x+='</row>'});
+  return x+'</sheetData><autoFilter ref="A1:'+col(h.r[0].length-1)+h.r.length+'"/></worksheet>'}
+function xlsx(H){
+  var f={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+H.map(function(h,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')+'</Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+H.map(function(h,i){return '<sheet name="'+xe(h.n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets><definedNames>'+H.map(function(h,i){return '<definedName name="_xlnm._FilterDatabase" localSheetId="'+i+'" hidden="1">\''+xe(h.n)+'\'!$A$1:$'+col(h.r[0].length-1)+'$'+h.r.length+'</definedName>'}).join('')+'</definedNames></workbook>',
+    'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+H.map(function(h,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(H.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E79"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'};
+  H.forEach(function(h,i){f['xl/worksheets/sheet'+(i+1)+'.xml']=hoja(h)});
+  return new Blob([zip(f)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+var CRC=null;function crc32(b){if(!CRC){CRC=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0}}var x=0xFFFFFFFF;for(var i=0;i<b.length;i++)x=CRC[(x^b[i])&255]^(x>>>8);return (x^0xFFFFFFFF)>>>0}
+function zip(files){var enc=new TextEncoder(),partes=[],central=[],off=0;
+  function u16(v){return [v&255,(v>>>8)&255]}function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+  Object.keys(files).forEach(function(nombre){var n=enc.encode(nombre),d=enc.encode(files[nombre]),c=crc32(d);
+    var loc=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(n.length),u16(0));
+    partes.push(new Uint8Array(loc),n,d);
+    central.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(n.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),n);
+    off+=loc.length+n.length+d.length});
+  var tam=central.reduce(function(s,a){return s+a.length},0),nf=Object.keys(files).length;
+  return new Blob(partes.concat(central,[new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(nf),u16(nf),u32(tam),u32(off),u16(0)))]));
 }
 function seg(mod,fn){var b=[].slice.call(document.querySelectorAll('#'+mod+' .seg button'));b.forEach(function(x){x.onclick=function(){b.forEach(function(y){y.setAttribute('aria-pressed',y===x?'true':'false')});fn()}})}
 var DIAS=0;
