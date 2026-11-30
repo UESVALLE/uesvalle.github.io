@@ -202,7 +202,8 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       <div class="toolbar noprint"><label>Municipio<select id="cMun"></select></label>
       <label>Profesional<select id="cProf"></select></label>
       <label>Actividad<select id="cAct"></select></label>
-      <label>Sistema<input type="text" id="cTxt" placeholder="Buscar"></label><label class="chk"><input type="checkbox" id="cPen"> Solo pendientes</label></div>
+      <label>Sistema<input type="text" id="cTxt" placeholder="Buscar"></label>
+      <label>Orden<select id="cOrd"><option value="nom">Municipio (A–Z)</option><option value="mas">Más cumplido primero</option><option value="menos">Menos cumplido primero</option></select></label><label class="chk"><input type="checkbox" id="cPen"> Solo pendientes</label></div>
       <div class="legend"><span><span class="ac si">✔ 7.2 · acta</span> Con acta: abre el PDF en Drive</span><span><span class="ac rv">⚠ 7.9 · acta</span> Con acta, por revisar</span><span><span class="ac no">○ 7.6</span> Pendiente</span><span><span class="ac ft">Fotos</span> Registro fotográfico</span></div>
       <div class="scroll" id="cen"></div>
     </div></section>
@@ -304,6 +305,7 @@ function pintar(){
 function profNom(pid,f){return PROF[pid]&&PROF[pid].nombre?PROF[pid].nombre:(f||'')}
 function urlDrive(u){return /^https:\/\/drive\.google\.com\//.test(String(u||''))?String(u):''}
 function casillas(o){var s=[o.act];if(o.act==='7.2'||o.actas.some(function(a){return a.act==='7.6'}))s.push('7.6');o.actas.forEach(function(a){if(s.indexOf(a.act)<0)s.push(a.act)});return s}
+function avanceObj(o){var c=casillas(o),h=c.filter(function(x){return o.actas.some(function(a){return a.act===x})}).length;return c.length?h/c.length:0}
 function pendiente(o){return casillas(o).some(function(c){return !o.actas.some(function(a){return a.act===c})})}
 function pastilla(a){var u=urlDrive(a.url),cls=a.nota?'rv':'si',ic=a.nota?'⚠':'✔',
     t=(a.act+' · '+nombreAct(a.act)+'\nActa '+a.acta+' · '+a.fecha+' · '+(a.estado==='DIGITADA'?'Digitada':'Con evidencia (sin digitar)')+(a.nota?'\n'+a.nota:'')+(u?'\nAbrir el acta en Google Drive':'')),
@@ -319,7 +321,7 @@ function initCenso(){
   $('cMun').innerHTML='<option value="">Todos</option>'+Object.keys(M).sort(function(a,b){return String(M[a]).localeCompare(String(M[b]),'es')}).map(function(k){return '<option value="'+esc(k)+'">'+esc(M[k])+'</option>'}).join('');
   $('cProf').innerHTML='<option value="">Todos</option>'+Object.keys(P).filter(function(k){return k&&P[k]}).sort(function(a,b){return String(P[a]).localeCompare(String(P[b]),'es')}).map(function(k){return '<option value="'+esc(k)+'">'+esc(P[k])+'</option>'}).join('');
   $('cAct').innerHTML='<option value="">Todas</option>'+Object.keys(A).sort(function(a,b){return actNum(a)-actNum(b)}).map(function(a){return '<option>'+esc(a)+'</option>'}).join('');
-  ['cMun','cProf','cAct','cPen'].forEach(function(i){$(i).onchange=censo});$('cTxt').oninput=censo;censo();
+  ['cMun','cProf','cAct','cPen','cOrd'].forEach(function(i){$(i).onchange=censo});$('cTxt').oninput=censo;censo();
 }
 function censo(){
   var mk=$('cMun').value,pid=$('cProf').value,ac=$('cAct').value,q=norm($('cTxt').value),pen=$('cPen').checked;
@@ -328,11 +330,13 @@ function censo(){
   var todos=D.censo||[],con=todos.filter(function(o){return o.actas.length}).length,nAF=(D.fuera_censo||[]).reduce(function(s,g){return s+g.actas.length},0);
   $('r5').textContent=con+' de '+todos.length+' objetos del censo con al menos un acta'+(nAF?' · '+nAF+' actas fuera del censo':'')+' · '+C.length+' según los filtros.';
   var G={},orden=[];C.forEach(function(o){if(!G[o.mk]){G[o.mk]=[];orden.push(o.mk)}G[o.mk].push(o)});
-  orden.sort(function(a,b){return String(G[a][0].mun).localeCompare(String(G[b][0].mun),'es')});
+  var ord=$('cOrd').value,sg=ord==='mas'?-1:1;
+  function avG(k){var L=G[k];return L.length?L.filter(function(o){return o.actas.length}).length/L.length:0}
+  orden.sort(function(a,b){var c=ord==='nom'?0:sg*(avG(a)-avG(b));return c||String(G[a][0].mun).localeCompare(String(G[b][0].mun),'es')});
   var h='';
-  orden.forEach(function(k){var L=G[k].sort(function(a,b){return actNum(a.act)-actNum(b.act)||a.nombre.localeCompare(b.nombre,'es')});
+  orden.forEach(function(k){var L=G[k].sort(function(a,b){return (ord==='nom'?0:sg*(avanceObj(a)-avanceObj(b)))||actNum(a.act)-actNum(b.act)||a.nombre.localeCompare(b.nombre,'es')});
     var profs={};L.forEach(function(o){var n=profNom(o.pid,o.prof);if(n)profs[n]=1});var hechos=L.filter(function(o){return o.actas.length}).length;
-    h+='<div class="cg">'+esc(L[0].mun)+'<span>'+esc(Object.keys(profs).join(', '))+' · '+hechos+' de '+L.length+' con acta</span></div>';
+    h+='<div class="cg">'+esc(L[0].mun)+'<span>'+esc(Object.keys(profs).join(', '))+' · '+hechos+' de '+L.length+' con acta ('+pct(hechos,L.length)+' %)</span></div>';
     L.forEach(function(o){var porAct={};o.actas.forEach(function(a){(porAct[a.act]=porAct[a.act]||[]).push(a)});
       var sl=casillas(o).map(function(c){return porAct[c]?porAct[c].map(pastilla).join(''):'<span class="ac no" title="'+esc(c+' · '+nombreAct(c)+'\nSin acta todavía')+'">○ '+esc(c)+'</span>'}).join('')+fotos(o.actas);
       h+='<div class="co"><div class="on">'+esc(o.nombre||o.id)+'<small>'+esc(o.act+' · '+nombreAct(o.act))+(o.loc&&o.loc!=='Sin Dato'?' · '+esc(o.loc):'')+'</small></div><div class="sl">'+sl+'</div></div>'});
