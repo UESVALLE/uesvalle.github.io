@@ -210,6 +210,12 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       <div class="scroll" id="cen"></div>
     </div></section>
 
+  <section class="module" id="m6"><div class="mh"><h2>Viviendas 7.11</h2><p class="res" id="r6"></p></div>
+    <div class="mb">
+      <div class="kpis" id="k6" style="padding:4px 0 14px"></div>
+      <div class="scroll" style="max-height:560px"><table id="tViv"></table></div>
+    </div></section>
+
   <div class="foot"><span id="ver"></span><span class="noprint"><button onclick="window.print()">Imprimir o guardar PDF</button> · <button id="salir">Cerrar sesión</button></span></div>
 </main>
 
@@ -302,6 +308,8 @@ function pintar(){
   ['dAct','dProf','dPen'].forEach(function(i){$(i).onchange=detalle});$('dMun').oninput=detalle;detalle();
   // Módulo 5
   initCenso();
+  // Módulo 6
+  viviendas();
 }
 // ---- Censo y soportes: objetos del censo (M02) con sus actas; el PDF se abre en Google Drive ----
 function profNom(pid,f){return PROF[pid]&&PROF[pid].nombre?PROF[pid].nombre:(f||'')}
@@ -314,6 +322,24 @@ function pastilla(a){var u=urlDrive(a.url),cls=a.nota?'rv':'si',ic=a.nota?'⚠':
     txt=ic+' '+esc(a.act)+' · '+esc(a.acta)+(a.estado==='DIGITADA'?' <span class="x">SISA</span>':'');
   return u?'<a class="ac '+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(t)+'">'+txt+'</a>':'<span class="ac '+cls+'" title="'+esc(t)+'">'+txt+'</span>'}
 function fotos(L){var u='';L.some(function(a){u=urlDrive(a.fotos);return !!u});return u?'<a class="ac ft" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="Registro fotográfico en Google Drive">Fotos</a>':''}
+// ---- Viviendas 7.11 (solo conteos; sin datos personales) ----
+function viviendas(){
+  var V=D.viviendas_711;
+  if(!V){$('k6').innerHTML='<p class="empty">Este corte de datos no trae las encuestas de vivienda 7.11.</p>';$('tViv').innerHTML='';$('r6').textContent='';return}
+  function f(n){return Number(n||0).toLocaleString('es-CO')}
+  function k(n,t){return '<div class="kpi"><div class="n">'+n+'</div><p>'+t+'</p></div>'}
+  var av=V.a_visitar||0;
+  $('r6').textContent='Encuestas F-AS-SB-22 en SISA'+(V.desde?' del '+V.desde+' al '+V.hasta:'')+' · '+V.municipios+' municipios · se cuentan todas las encuestas.';
+  $('k6').innerHTML=k(f(V.encuestas),'Encuestas digitadas')+
+    k('<i class="dot '+nivel(V.meta?V.encuestas/V.meta:0).c+'"></i>'+pct(V.encuestas,V.meta)+' %','de la meta ('+f(V.meta)+' viviendas)')+
+    (av?k(pct(V.encuestas,av)+' %','de '+f(av)+' viviendas a visitar'):'')+
+    k(f(V.averiada),'Averiadas · '+f(V.habitable)+' habitables');
+  var L=(V.por_municipio||[]).map(function(m){var a=m.a_visitar||0;return{nombre:m.mun,vis:a,enc:m.encuestas,ave:m.averiada,hab:m.habitable,prog:a,av:a?m.encuestas/a:-1}});
+  ordT(L,'tViv',{nombre:function(m){return m.nombre},vis:function(m){return m.vis},enc:function(m){return m.enc},av:function(m){return m.av},ave:function(m){return m.ave}});
+  var h='<tr>'+th('tViv','nombre','Municipio')+(av?th('tViv','vis','A visitar','num'):'')+th('tViv','enc','Encuestas','num')+(av?th('tViv','av','Avance'):'')+th('tViv','ave','Averiadas','num xs')+'<th class="num xs">Habitables</th></tr>';
+  L.forEach(function(m){h+='<tr><td>'+esc(m.nombre)+'</td>'+(av?'<td class="num">'+f(m.vis)+'</td>':'')+'<td class="num">'+f(m.enc)+'</td>'+(av?'<td>'+(m.vis?chip(m.av):'<span class="chip na"><span>Sin listado</span></span>')+'</td>':'')+'<td class="num xs">'+f(m.ave)+'</td><td class="num xs">'+f(m.hab)+'</td></tr>'});
+  $('tViv').innerHTML=h;
+}
 function initCenso(){
   var C=D.censo||[],F=D.fuera_censo||[];
   if(!C.length&&!F.length){$('cen').innerHTML='<p class="empty">Este corte de datos no trae el censo. Se verá al publicar un corte generado con la versión 3 del script.</p>';$('r5').textContent='';return}
@@ -455,10 +481,10 @@ function municipios(){
   var L=agrupar(rows,function(r){return r.mk});var nom={};rows.forEach(function(r){nom[r.mk]=r.mun});
   L.forEach(function(m){m.nombre=nom[m.k]});return L;
 }
-var TS={tMun:{k:'av',d:1},tDet:{k:'',d:1}};
+var TS={tMun:{k:'av',d:1},tDet:{k:'',d:1},tViv:{k:'enc',d:-1}};
 function th(t,k,label,cls){var o=TS[t],on=o.k===k;return '<th class="sth '+(cls||'')+(on?' on':'')+'" data-t="'+t+'" data-k="'+k+'" title="Ordenar por '+label.toLowerCase()+'">'+label+' <span class="fl">'+(on?(o.d>0?'▲':'▼'):'↕')+'</span></th>'}
 function ordT(L,t,V){var o=TS[t];if(!o.k||!V[o.k])return L;var f=V[o.k];return L.sort(function(a,b){var x=f(a),y=f(b),c=typeof x==='string'?x.localeCompare(y,'es'):x-y;return c*o.d||b.prog-a.prog})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('th.sth');if(!b)return;var t=b.getAttribute('data-t'),k=b.getAttribute('data-k'),o=TS[t];if(o.k===k)o.d=-o.d;else{o.k=k;o.d=1}(t==='tMun'?tablaMun:detalle)()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('th.sth');if(!b)return;var t=b.getAttribute('data-t'),k=b.getAttribute('data-k'),o=TS[t];if(o.k===k)o.d=-o.d;else{o.k=k;o.d=1}(t==='tMun'?tablaMun:t==='tViv'?viviendas:detalle)()});
 function tablaMun(){
   var L=municipios().sort(function(a,b){return a.av-b.av||b.prog-a.prog});
   ordT(L,'tMun',{nombre:function(m){return m.nombre},prog:function(m){return m.prog},ej:function(m){return m.evid+m.dig},dig:function(m){return m.dig},av:function(m){return m.prog?m.av:-1}});
