@@ -259,10 +259,10 @@ function hs(m,k,t,c){var o=ORD[m],on=o.k===k,fl=on?(o.d>0?'▲':'▼'):'↕';ret
 function filas(L,label,tit,m){
   if(!L.length)return '<p class="empty">Sin programación para este filtro.</p>';
   function num(v,c){return '<div class="n '+(c||'')+(v?'':' z')+'">'+v+'</div>'}
-  return hs(m,'lab',tit,'l')+'<div class="h">Prog.</div><div class="h">Ejec.</div><div class="h c-ev">Evid.</div><div class="h c-dg">Digit.</div><div class="h c-fa" title="Visitas programadas que aún no tienen evidencia ni digitación">Faltan</div><div class="h track-h c-ev"></div>'+hs(m,'av','Cumplimiento','l')+
+  return hs(m,'lab',tit,'l')+'<div class="h">Prog.</div><div class="h">Ejec.</div><div class="h c-ev" title="Actas recibidas por WhatsApp que aún no aparecen digitadas en SISA">Sin digitar</div><div class="h c-dg">Digit.</div><div class="h c-fa" title="Visitas programadas que aún no tienen evidencia ni digitación">Faltan</div><div class="h track-h c-ev"></div>'+hs(m,'av','Cumplimiento','l')+
    L.map(function(a){var t=a.prog||1;
     return label(a)+num(a.prog)+num(a.evid+a.dig)+num(a.evid,'c-ev')+num(a.dig,'c-dg')+(function(){var f=Math.max(0,a.prog-a.evid-a.dig);return num(f,'c-fa')})()+
-      '<div class="track" title="Digitadas '+a.dig+' · Con evidencia sin digitar '+a.evid+' · Programadas '+a.prog+'"><i style="width:'+(100*a.dig/t)+'%;background:var(--dig)"></i><i style="width:'+(100*a.evid/t)+'%;background:var(--evid)"></i></div>'+
+      '<div class="track" title="Digitadas '+a.dig+' · Sin digitar (acta recibida) '+a.evid+' · Programadas '+a.prog+'"><i style="width:'+(100*a.dig/t)+'%;background:var(--dig)"></i><i style="width:'+(100*a.evid/t)+'%;background:var(--evid)"></i></div>'+
       '<div>'+chip(a.av,a.prog)+'</div>'}).join('');
 }
 function conteo(L){var c={meta:0,ok:0,warn:0,bad:0};L.forEach(function(a){c[nivel(a.av).c]++});return c}
@@ -310,7 +310,7 @@ function casillas(o){var s=[o.act];if(o.act==='7.2'||o.actas.some(function(a){re
 function avanceObj(o){var c=casillas(o),h=c.filter(function(x){return o.actas.some(function(a){return a.act===x})}).length;return c.length?h/c.length:0}
 function pendiente(o){return casillas(o).some(function(c){return !o.actas.some(function(a){return a.act===c})})}
 function pastilla(a){var u=urlDrive(a.url),cls=a.nota?'rv':'si',ic=a.nota?'⚠':'✔',
-    t=(a.act+' · '+nombreAct(a.act)+'\nActa '+a.acta+' · '+a.fecha+' · '+(a.estado==='DIGITADA'?'Digitada':'Con evidencia (sin digitar)')+(a.nota?'\n'+a.nota:'')+(u?'\nAbrir el acta en Google Drive':'')),
+    t=(a.act+' · '+nombreAct(a.act)+'\nActa '+a.acta+' · '+a.fecha+' · '+(a.estado==='DIGITADA'?'Digitada':'Sin digitar (acta recibida)')+(a.nota?'\n'+a.nota:'')+(u?'\nAbrir el acta en Google Drive':'')),
     txt=ic+' '+esc(a.act)+' · '+esc(a.acta)+(a.estado==='DIGITADA'?' <span class="x">SISA</span>':'');
   return u?'<a class="ac '+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(t)+'">'+txt+'</a>':'<span class="ac '+cls+'" title="'+esc(t)+'">'+txt+'</span>'}
 function fotos(L){var u='';L.some(function(a){u=urlDrive(a.fotos);return !!u});return u?'<a class="ac ft" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="Registro fotográfico en Google Drive">Fotos</a>':''}
@@ -500,7 +500,7 @@ function detalle(){
   var L=D.detalle.filter(function(r){return(!a||r.act===a)&&(!p||r.pid===p)&&(!m||norm(r.mun).indexOf(m)>-1)&&(!pen||r.prog>r.evid+r.dig)});
   $('nDet').textContent=L.length;
   L=ordT(L.slice(),'tDet',{mun:function(r){return nm(r.mun)},act:function(r){return actNum(r.act)},prof:function(r){return PROF[r.pid]?PROF[r.pid].nombre:r.prof},aro:function(r){return PROF[r.pid]?PROF[r.pid].aro:''},prog:function(r){return r.prog},nov:function(r){return r.nov},dic:function(r){return r.dic},evid:function(r){return r.evid},dig:function(r){return r.dig},fa:function(r){return Math.max(0,r.prog-r.evid-r.dig)}});
-  var h='<tr>'+th('tDet','mun','Municipio')+th('tDet','act','Act.')+th('tDet','prof','Profesional')+th('tDet','aro','Área operativa','xs')+th('tDet','prog','Prog.','num')+th('tDet','nov','Nov.','num xs')+th('tDet','dic','Dic.','num xs')+th('tDet','evid','Evid.','num xs')+th('tDet','dig','Digit.','num')+th('tDet','fa','Faltan','num')+'</tr>';
+  var h='<tr>'+th('tDet','mun','Municipio')+th('tDet','act','Act.')+th('tDet','prof','Profesional')+th('tDet','aro','Área operativa','xs')+th('tDet','prog','Prog.','num')+th('tDet','nov','Nov.','num xs')+th('tDet','dic','Dic.','num xs')+th('tDet','evid','Sin digitar','num xs')+th('tDet','dig','Digit.','num')+th('tDet','fa','Faltan','num')+'</tr>';
   L.forEach(function(r){h+='<tr><td>'+esc(nm(r.mun))+'</td><td data-tip="'+esc('<b>'+r.act+'</b> · '+esc(nombreAct(r.act)))+'">'+esc(r.act)+'</td><td>'+esc(PROF[r.pid]?PROF[r.pid].nombre:r.prof)+'</td><td class="xs">'+esc(PROF[r.pid]?PROF[r.pid].aro:'')+'</td><td class="num">'+r.prog+'</td><td class="num xs">'+r.nov+'</td><td class="num xs">'+r.dic+'</td><td class="num xs">'+r.evid+'</td><td class="num">'+r.dig+'</td><td class="num'+(r.prog>r.evid+r.dig?' fa':' z')+'">'+Math.max(0,r.prog-r.evid-r.dig)+'</td></tr>'});
   $('tDet').innerHTML=h;
 }
