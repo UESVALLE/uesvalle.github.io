@@ -76,6 +76,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.fa{font-weig
 #mapa path{stroke:#fff;stroke-width:.6}#mapa path:hover{stroke:var(--navy);stroke-width:1.4}
 #mapa text{font:600 7.4px var(--f);fill:#17324d;paint-order:stroke;stroke:#ffffff;stroke-width:2.2px;stroke-linejoin:round;pointer-events:none}
 .scroll{max-height:520px;overflow:auto}
+.mx{font-size:13px}.mx th{text-align:center;padding:8px 4px}.mx td{text-align:center;padding:3px 3px;border-bottom:1px solid var(--line2)}
+.mx th.mun,.mx td.mun{text-align:left;position:sticky;left:0;background:#fff;z-index:1;white-space:nowrap;padding-left:6px}.mx th.mun{z-index:2}
+.mx tr.tot td{border-top:2px solid var(--line);font-weight:700}
+.mc{display:block;min-width:48px;border-radius:6px;padding:4px 3px;font-variant-numeric:tabular-nums;font-weight:600}
+.mc.meta{background:var(--metabg);color:#1b5a8f}.mc.ok{background:var(--okbg);color:#1d6b52}.mc.warn{background:var(--warnbg);color:#8a5d06}.mc.bad{background:var(--badbg);color:#8e2f28}.mc.na{background:var(--line2);color:var(--ink3);font-weight:400}
 .foot{padding:8px 28px;color:var(--ink3);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .foot button{background:none;border:0;color:var(--blue);cursor:pointer;text-decoration:underline}
 #gate{position:fixed;inset:0;background:linear-gradient(160deg,#eaf2fa,#dbeafb);display:flex;align-items:center;justify-content:center;z-index:50}
@@ -184,6 +189,18 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
     </div></section>
 
   </div>
+
+  <section class="module" id="m7"><div class="mh"><h2>Municipio × actividad</h2><p class="res" id="r7"></p></div>
+    <div class="mb">
+      <div class="toolbar noprint">
+        <label>Área operativa<select id="xAro"></select></label>
+        <label>Orden<select id="xOrd"><option value="nom">Municipio (A–Z)</option><option value="asc">Menor avance primero</option><option value="desc">Mayor avance primero</option></select></label>
+        <div class="seg" role="group" aria-label="Medida"><button type="button" id="xOfi" aria-pressed="true">Oficial (digitadas)</button><button type="button" id="xPre" aria-pressed="false">Preliminar (+ sin digitar)</button></div>
+        <button type="button" class="xl" id="xXls" title="Descarga en Excel la matriz que muestran los filtros">Exportar a Excel</button>
+      </div>
+      <div class="legend" id="leg7"></div>
+      <div class="scroll" style="max-height:640px"><table id="tMx" class="mx"></table></div>
+    </div></section>
 
   <section class="module" id="m3"><div class="mh"><h2>Mapa de actividades</h2><p class="res" id="r3"></p>
     <div class="legend" id="mapLeg"></div></div>
@@ -310,6 +327,8 @@ function pintar(){
   initCenso();
   // Módulo 6
   viviendas();
+  // Módulo 7
+  initMatriz();
 }
 // ---- Censo y soportes: objetos del censo (M02) con sus actas; el PDF se abre en Google Drive ----
 function profNom(pid,f){return PROF[pid]&&PROF[pid].nombre?PROF[pid].nombre:(f||'')}
@@ -322,6 +341,48 @@ function pastilla(a){var u=urlDrive(a.url),cls=a.nota?'rv':'si',ic=a.nota?'⚠':
     txt=ic+' '+esc(a.act)+' · '+esc(a.acta)+(a.estado==='DIGITADA'?' <span class="x">SISA</span>':'');
   return u?'<a class="ac '+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(t)+'">'+txt+'</a>':'<span class="ac '+cls+'" title="'+esc(t)+'">'+txt+'</span>'}
 function fotos(L){var u='';L.some(function(a){u=urlDrive(a.fotos);return !!u});return u?'<a class="ac ft" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="Registro fotográfico en Google Drive">Fotos</a>':''}
+// ---- Municipio × actividad: celda = ejecutadas / programadas por municipio (7.3 y 7.4 van por jurisdicción) ----
+var MX={m:'o'};
+function initMatriz(){
+  $('xAro').innerHTML='<option value="">Todas las áreas</option>'+AROS.map(function(a){return '<option>'+esc(a)+'</option>'}).join('');
+  $('xAro').onchange=matriz;$('xOrd').onchange=matriz;$('xXls').onclick=exportarMatriz;
+  function medida(m){MX.m=m;$('xOfi').setAttribute('aria-pressed',m==='o');$('xPre').setAttribute('aria-pressed',m==='p');matriz()}
+  $('xOfi').onclick=function(){medida('o')};$('xPre').onclick=function(){medida('p')};
+  $('leg7').innerHTML=ESC.map(function(e,i){return '<span><i class="mc '+e.c+'" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>'+e.t+' ('+(i?'≥ '+Math.round(100*e.min)+' %':'100 % o más')+')</span>'}).join('').replace('(≥ 0 %)','(< 70 %)')+'<span><i class="mc na" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>Sin programación en el municipio</span>';
+  matriz();
+}
+function datosMatriz(){
+  var aro=$('xAro').value,A=D.actividades.map(function(a){return a.cod}).filter(function(c){return c!=='7.11'}),M={};
+  D.detalle.forEach(function(r){
+    if(r.mk==='JURISDICCION')return;
+    var ra=/aro/i.test(r.aro||'')?aroLimpio(r.aro):(PROF[r.pid]||{}).aro;if(aro&&ra!==aro)return;
+    var m=M[r.mk]=M[r.mk]||{mk:r.mk,mun:r.mun,c:{}},c=m.c[r.act]=m.c[r.act]||{p:0,e:0,d:0};c.p+=r.prog;c.e+=r.evid;c.d+=r.dig});
+  var L=Object.keys(M).map(function(k){var m=M[k],p=0,h=0;A.forEach(function(a){var c=m.c[a];if(c){p+=c.p;h+=MX.m==='o'?c.d:c.e+c.d}});m.p=p;m.h=h;m.av=p?h/p:0;return m});
+  return {A:A,L:L,aro:aro};
+}
+function matriz(){
+  var X=datosMatriz(),A=X.A,L=X.L,o=$('xOrd').value,ofi=MX.m==='o';
+  if(o==='nom')L.sort(function(a,b){return a.mun.localeCompare(b.mun,'es')});else L.sort(function(a,b){return (o==='asc'?a.av-b.av:b.av-a.av)||b.p-a.p});
+  function hh(c){return ofi?c.d:c.e+c.d}
+  function celda(c,mun,a){
+    if(!c||!c.p)return '<span class="mc na"'+(c&&(c.e||c.d)?' data-tip="'+esc('<b>'+mun+' · '+a+'</b><br>Sin programación · Sin digitar '+c.e+' · Digitadas '+c.d)+'"':'')+'>–</span>';
+    var h=hh(c),n=nivel(h/c.p);
+    return '<span class="mc '+n.c+'" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Programadas '+c.p+' · Sin digitar '+c.e+' · Digitadas '+c.d+' · Faltan '+Math.max(0,c.p-c.e-c.d))+'">'+h+'/'+c.p+'</span>'}
+  var h='<thead><tr><th class="mun">Municipio</th>'+A.map(function(a){return '<th data-tip="'+esc('<b>'+a+'</b> · '+esc(nombreAct(a))+((a==='7.3'||a==='7.4')?'<br>Se programa por jurisdicción: no tiene reparto por municipio.':''))+'">'+a+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
+  var T={},G={p:0,h:0};A.forEach(function(a){T[a]={p:0,e:0,d:0}});
+  L.forEach(function(m){var nom=nm(munNom[m.mk]||m.mun);
+    h+='<tr><td class="mun">'+esc(nom)+'</td>'+A.map(function(a){var c=m.c[a];if(c){T[a].p+=c.p;T[a].e+=c.e;T[a].d+=c.d}return '<td>'+celda(c,nom,a)+'</td>'}).join('');
+    G.p+=m.p;G.h+=m.h;h+='<td>'+(m.p?'<span class="mc '+nivel(m.av).c+'">'+pct(m.h,m.p)+' %</span>':'<span class="mc na">–</span>')+'</td></tr>'});
+  h+='<tr class="tot"><td class="mun">Total'+(X.aro?' '+esc(X.aro):'')+'</td>'+A.map(function(a){return '<td>'+celda(T[a],'Total',a)+'</td>'}).join('')+'<td>'+(G.p?'<span class="mc '+nivel(G.h/G.p).c+'">'+pct(G.h,G.p)+' %</span>':'')+'</td></tr></tbody>';
+  $('tMx').innerHTML=L.length?h:'<tbody><tr><td class="empty">Sin programación para este filtro.</td></tr></tbody>';
+  $('r7').textContent=L.length+' municipios'+(X.aro?' en '+X.aro:'')+' · cada celda: '+(ofi?'digitadas en SISA':'actas recibidas + digitadas')+' / programadas · 7.3 y 7.4 se programan por jurisdicción, sin municipio.';
+}
+function exportarMatriz(){
+  var X=datosMatriz(),A=X.A,ofi=MX.m==='o',fil=[['Municipio'].concat([].concat.apply([],A.map(function(a){return [a+' prog.',a+(ofi?' digit.':' ejec.')]}))).concat(['Total prog.',ofi?'Total digit.':'Total ejec.','Avance'])];
+  X.L.sort(function(a,b){return a.mun.localeCompare(b.mun,'es')}).forEach(function(m){var r=[nm(munNom[m.mk]||m.mun)];A.forEach(function(a){var c=m.c[a]||{p:0,e:0,d:0};r.push(c.p,ofi?c.d:c.e+c.d)});r.push(m.p,m.h,m.p?m.h/m.p:0);fil.push(r)});
+  var w=[18].concat(A.map(function(){return 8})).concat(A.map(function(){return 8})).concat([10,10,10]);
+  descargar(xlsx([{n:'Municipio x actividad',r:fil,w:w,pct:[fil[0].length-1]}]),'PAER_municipio_actividad_'+(ofi?'oficial':'preliminar')+'_corte_'+String(D.meta.corte).replace(/[^0-9A-Za-z-]+/g,'_')+'.xlsx');
+}
 // ---- Viviendas 7.11 (solo conteos; sin datos personales) ----
 function viviendas(){
   var V=D.viviendas_711;
