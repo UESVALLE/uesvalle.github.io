@@ -372,14 +372,14 @@ function matriz(){
     if(!c||!c.p)return '<span class="mc na"'+(c&&(c.e||c.d)?' data-tip="'+esc('<b>'+mun+' · '+a+'</b><br>Sin programación · Sin digitar '+c.e+' · Digitadas '+c.d)+'"':'')+'>–</span>';
     var h=hh(c),n=nivel(h/c.p);
     return '<span class="mc '+n.c+'" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Programadas '+c.p+' · Sin digitar '+c.e+' · Digitadas '+c.d+' · Faltan '+Math.max(0,c.p-c.e-c.d))+'">'+h+'/'+c.p+'</span>'}
-  var h='<thead><tr><th class="mun">Municipio</th>'+A.map(function(a){return '<th data-tip="'+esc('<b>'+a+'</b> · '+esc(nombreAct(a))+((a==='7.3'||a==='7.4')?'<br>Se programa por jurisdicción: no tiene reparto por municipio.':''))+'">'+a+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
+  var h='<thead><tr><th class="mun">Municipio</th>'+A.map(function(a){return '<th data-tip="'+esc('<b>'+a+'</b> · '+esc(nombreAct(a))+(a==='7.3'?'<br>Programación = acueductos del censo de la 7.2 en el municipio (D-25).':a==='7.4'?'<br>Un informe consolidado por municipio (D-26).':''))+'">'+a+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
   var T={},G={p:0,h:0};A.forEach(function(a){T[a]={p:0,e:0,d:0}});
   L.forEach(function(m){var nom=m.esp?m.mun:nm(munNom[m.mk]||m.mun),suma=!(m.ex&&X.aro);
     h+='<tr'+(m.esp?' style="font-style:italic"':'')+'><td class="mun"'+(m.esp?' data-tip="'+esc(m.ex?'Programación del Técnico Aguas para todo el departamento (7.3). Con filtro de área no suma en el total.':'7.3 y 7.4 de los profesionales del área: se programan por jurisdicción, sin municipio.')+'"':'')+'>'+esc(nom)+'</td>'+A.map(function(a){var c=m.c[a];if(c&&suma){T[a].p+=c.p;T[a].e+=c.e;T[a].d+=c.d}return '<td>'+celda(c,nom,a)+'</td>'}).join('');
     if(suma){G.p+=m.p;G.h+=m.h}h+='<td>'+(m.p?'<span class="mc '+nivel(m.av).c+'">'+pct(m.h,m.p)+' %</span>':'<span class="mc na">–</span>')+'</td></tr>'});
   h+='<tr class="tot"><td class="mun">Total'+(X.aro?' '+esc(X.aro):'')+'</td>'+A.map(function(a){return '<td>'+celda(T[a],'Total',a)+'</td>'}).join('')+'<td>'+(G.p?'<span class="mc '+nivel(G.h/G.p).c+'">'+pct(G.h,G.p)+' %</span>':'')+'</td></tr></tbody>';
   $('tMx').innerHTML=L.length?h:'<tbody><tr><td class="empty">Sin programación para este filtro.</td></tr></tbody>';
-  $('r7').textContent=L.filter(function(m){return !m.esp}).length+' municipios'+(X.aro?' en '+X.aro:'')+' · cada celda: '+(ofi?'digitadas en SISA':'actas recibidas + digitadas')+' / programadas · 7.3 y 7.4 se programan por jurisdicción: van en las filas del final.';
+  $('r7').textContent=L.filter(function(m){return !m.esp}).length+' municipios'+(X.aro?' en '+X.aro:'')+' · cada celda: '+(ofi?'digitadas en SISA':'actas recibidas + digitadas')+' / programadas.';
 }
 function exportarMatriz(){
   var X=datosMatriz(),A=X.A,ofi=MX.m==='o',fil=[['Municipio'].concat([].concat.apply([],A.map(function(a){return [a+' prog.',a+(ofi?' digit.':' ejec.')]}))).concat(['Total prog.',ofi?'Total digit.':'Total ejec.','Avance'])];
