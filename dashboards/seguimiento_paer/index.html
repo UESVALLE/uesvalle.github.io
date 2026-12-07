@@ -227,6 +227,8 @@ var D=null,ACT={},PROF={},AROS=[],LIMITE='2026-12-21',FEST=['2026-12-08','2026-1
 // Escala de cumplimiento (semáforo): ejecutadas (evidencia + digitadas) / programadas
 // Nombre resumen de cada actividad (hoja de actividades PAER)
 var NOMBRE={'7.1':'Visita Diagnóstico Acueducto Urbano','7.2':'Visita Diagnóstico Acueducto Rural','7.3':'Visita para Toma de muestra in situ Acueductos Urbano o Rural','7.4':'Elaborar y notificar informe del estado de acueductos al municipio','7.5':'Visita para Fomentar acueductos en el marco del PAER - Educación','7.6':'Visita de Acompañamiento técnico al sistema','7.7':'Visita de Diagnóstico e identificación de residuos de aseo (escombros)','7.8':'Identificar en área urbana los sitios de disposición final de escombros','7.9':'Visita de Diagnóstico gestión de residuos a las ESE','7.10':'Visita para consolidar información del servicio de alcantarillado zona urbana','7.11':'Visita viviendas urbanas afectadas'};
+// Instrumento de registro de cada actividad (fuente: 01_ACTIVIDADES\Actividades_PAER_2026 Formatos y entregables.xlsx)
+var FORMATO={'7.1':'F-AS-AC-46 Diagnóstico de afectaciones en sistemas de suministro de agua · acta física','7.2':'F-AS-AC-46 Diagnóstico de afectaciones en sistemas de suministro de agua · acta física','7.3':'F-AS-AC-48 Análisis in situ de características fisicoquímicas y organolépticas · acta física','7.4':'Informe por municipio (lo elabora el ingeniero que visita)','7.5':'APP-SISA · aplicación digital','7.6':'F-AS-AC-47 Informe de acompañamiento técnico · acta física','7.7':'F-AS-SB-23 Acta de diagnóstico · acta física','7.8':'F-AS-SB-23 Acta de diagnóstico · acta física','7.9':'F-EI-EIS-45 Diagnóstico de afectaciones sanitarias en establecimientos · aplicación digital','7.10':'F-AS-SB-23 Acta de diagnóstico · acta física','7.11':'F-AS-SB-22 Identificación de afectaciones y diagnóstico sanitario – entorno vivienda · aplicación digital'};
 function nombreAct(c){return NOMBRE[c]||((ACT[c]||{}).unidad)||''}
 var ESC=[{min:1,c:'meta',t:'Meta cumplida'},{min:.9,c:'ok',t:'Alto'},{min:.7,c:'warn',t:'Medio'},{min:0,c:'bad',t:'Bajo'}];
 function nivel(x){for(var i=0;i<ESC.length;i++)if(x>=ESC[i].min-1e-9)return ESC[i];return ESC[ESC.length-1]}
@@ -459,7 +461,7 @@ function m1(){
     if(r7){r7.prog=V.meta||0;r7.evid=0;r7.dig=V.encuestas||0;r7.av=r7.prog?r7.dig/r7.prog:0;r7.v711=1}
   }
   $('bAct').innerHTML=filas(L.concat([TOT]),function(a){if(a===TOT)return '<div class="sepr"></div><div class="lb tot">Total</div>';
-    return '<div class="lb" data-tip="'+esc('<b>'+a.k+'</b> · '+esc(nombreAct(a.k))+(a.v711?'<br>Prog. = meta 10.552 viviendas · Digit. = encuestas en SISA. No suma en el total. Detalle por municipio en «Viviendas 7.11».':''))+'"><b><abbr>'+esc(a.k)+'</abbr></b><span class="nm"> '+esc(nombreAct(a.k))+'</span></div>'},'Actividad','m1');
+    return '<div class="lb" data-tip="'+esc('<b>'+a.k+'</b> · '+esc(nombreAct(a.k))+(FORMATO[a.k]?'<br><span style="opacity:.85">Formato: '+esc(FORMATO[a.k])+'</span>':'')+(a.v711?'<br>Prog. = meta 10.552 viviendas · Digit. = encuestas en SISA. No suma en el total. Detalle por municipio en «Viviendas 7.11».':''))+'"><b><abbr>'+esc(a.k)+'</abbr></b><span class="nm"> '+esc(nombreAct(a.k))+'</span></div>'},'Actividad','m1');
 }
 function m2(){
   var aro=$('pAro').value;
