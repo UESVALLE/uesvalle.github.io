@@ -350,7 +350,7 @@ function initMatriz(){
   $('xAro').onchange=matriz;$('xOrd').onchange=matriz;$('xXls').onclick=exportarMatriz;
   function medida(m){MX.m=m;$('xOfi').setAttribute('aria-pressed',m==='o');$('xPre').setAttribute('aria-pressed',m==='p');matriz()}
   $('xOfi').onclick=function(){medida('o')};$('xPre').onclick=function(){medida('p')};
-  $('leg7').innerHTML=ESC.map(function(e,i){return '<span><i class="mc '+e.c+'" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>'+e.t+' ('+(i?'≥ '+Math.round(100*e.min)+' %':'100 % o más')+')</span>'}).join('').replace('(≥ 0 %)','(< 70 %)')+'<span><i class="mc na" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>Sin programación en el municipio</span>';
+  $('leg7').innerHTML=ESC.map(function(e,i){return '<span><i class="mc '+e.c+'" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>'+e.t+' ('+(i?'≥ '+Math.round(100*e.min)+' %':'100 % o más')+')</span>'}).join('').replace('(≥ 0 %)','(< 70 %)')+'<span><i class="mc na" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>Sin programación en el municipio</span><span><i class="mc meta" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0;outline:1px dashed #1b5a8f;outline-offset:-1px"></i>Ejecutada sin programación en el censo</span>';
   matriz();
 }
 function datosMatriz(){
@@ -371,7 +371,10 @@ function matriz(){
   L.sort(function(a,b){if(a.esp!==b.esp)return a.esp?1:-1;if(a.esp)return a.mk.localeCompare(b.mk);return o==='nom'?a.mun.localeCompare(b.mun,'es'):((o==='asc'?a.av-b.av:b.av-a.av)||b.p-a.p)});
   function hh(c){return ofi?c.d:c.e+c.d}
   function celda(c,mun,a){
-    if(!c||!c.p)return '<span class="mc na"'+(c&&(c.e||c.d)?' data-tip="'+esc('<b>'+mun+' · '+a+'</b><br>Sin programación · Sin digitar '+c.e+' · Digitadas '+c.d)+'"':'')+'>–</span>';
+    if(!c||!c.p){var hx=c?hh(c):0;
+      // D-28: se reporta la ejecución aunque el municipio no tenga programación en el censo
+      if(hx)return '<span class="mc meta" style="outline:1px dashed #1b5a8f;outline-offset:-1px" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Sin programación en el censo · Sin digitar '+c.e+' · Digitadas '+c.d)+'">'+hx+'/0</span>';
+      return '<span class="mc na"'+(c&&(c.e||c.d)?' data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b><br>Sin programación · Sin digitar '+c.e+' · Digitadas '+c.d)+'"':'')+'>–</span>'}
     var h=hh(c),n=nivel(h/c.p);
     return '<span class="mc '+n.c+'" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Programadas '+c.p+' · Sin digitar '+c.e+' · Digitadas '+c.d+' · Faltan '+Math.max(0,c.p-c.e-c.d))+'">'+h+'/'+c.p+'</span>'}
   var h='<thead><tr><th class="mun">Municipio</th>'+A.map(function(a){return '<th data-tip="'+esc('<b>'+a+'</b> · '+esc(nombreAct(a))+(a==='7.3'?'<br>Programación = acueductos del censo de la 7.2 en el municipio (D-26).':a==='7.4'?'<br>Un informe consolidado por municipio (D-27).':''))+'">'+a+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
