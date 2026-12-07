@@ -52,7 +52,16 @@ select,input[type=text],input[type=password]{border:1px solid var(--line);border
 .chip.e0,.chip.ALTO{background:var(--ncbg);color:#8e2f28}.chip.e1{background:var(--pvbg);color:#8a4b06}.chip.e2,.chip.MEDIO{background:var(--obbg);color:#6f5806}.chip.e3,.chip.BAJO{background:var(--okbg);color:#1d6b52}
 .legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:6px 0 10px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-#mapa{height:560px;border:1px solid var(--line);border-radius:12px;background:#f5f8fb}
+#mapa{height:600px;border:1px solid var(--line);border-radius:12px;background:#f5f8fb}
+.mapgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfcfd;font-size:13.5px}
+.panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin:2px 0 6px}.panel h3:not(:first-child){margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}
+.panel label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;color:var(--ink)}.panel input{accent-color:var(--navy);margin:0}
+.panel label .c{margin-left:auto;color:var(--ink3);font-variant-numeric:tabular-nums;font-size:12.5px}
+.panel .dotc{width:12px;height:12px;border-radius:50%;flex:0 0 12px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.panel .ring{width:12px;height:12px;border-radius:50%;flex:0 0 12px;border:2px solid #17324d}
+.panel input[type=range]{width:100%;margin-top:4px}
+.mlab{background:none;border:0;box-shadow:none;font:600 11px var(--f);color:#17324d;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}.mlab:before{display:none}
 .leaflet-popup-content{font:13px/1.45 var(--f);color:var(--ink);margin:10px 12px}.leaflet-popup-content b{color:var(--navy)}
 .pp .t{font-size:12px;color:var(--ink3)}.pp ul{margin:4px 0 0;padding-left:18px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -81,7 +90,7 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
   .filtros{padding:8px 12px;position:static}.pill{white-space:nowrap;font-size:12px}.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toolbar select{max-width:none;width:100%}
   .kpis{grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 2px}.kpi .n{font-size:21px}
   .module{margin:10px}.mh{padding:12px 14px 2px;padding-right:60px}.mh h2{font-size:20px}.tg{top:10px;right:10px;width:34px;height:34px}.mb{padding:8px 12px 14px}
-  .est{grid-template-columns:1fr}#mapa{height:420px}
+  .est{grid-template-columns:1fr}#mapa{height:440px}.mapgrid{grid-template-columns:1fr}
   table{font-size:12.5px}th{font-size:10px;padding:6px 4px}td{padding:6px 4px}.xs{display:none}
 }
 @media print{#gate,.noprint,.tg,.filtros{display:none!important}body{background:#fff}.module{box-shadow:none;break-inside:avoid}.scroll{max-height:none}}
@@ -129,9 +138,19 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
 
   <section class="module" id="m2"><div class="mh"><h2>Mapa de encuestas</h2><p class="res" id="r2"></p></div>
     <div class="mb">
-      <div class="toolbar noprint" style="margin-bottom:6px"><label class="chk"><input type="checkbox" id="mOk" checked> Mostrar conformes</label><label class="chk"><input type="checkbox" id="mLim" checked> Límites municipales</label></div>
-      <div class="legend" id="mLeg"></div>
-      <div id="mapa" role="region" aria-label="Mapa de encuestas por estado"></div>
+      <div class="mapgrid">
+      <div class="panel noprint" id="panel">
+        <h3>Mapa base (ArcGIS)</h3><div id="pBase"></div>
+        <h3>Encuestas por estado</h3><div id="pEst"></div>
+        <h3>Capas</h3>
+        <label><input type="checkbox" id="lRep" checked><span class="ring"></span>Resaltar GPS repetido</label>
+        <label><input type="checkbox" id="lLim" checked>Límites municipales</label>
+        <label><input type="checkbox" id="lNom">Nombres de municipios</label>
+        <label><input type="checkbox" id="lRef">Nombres de lugares (Esri)</label>
+        <h3>Tamaño de los puntos</h3><input type="range" id="lTam" min="0.6" max="2" step="0.1" value="1" aria-label="Tamaño de los puntos">
+        <button type="button" class="lnk" id="lAjus" style="padding:8px 0 0">Ajustar a los puntos</button>
+      </div>
+      <div><div id="mapa" role="region" aria-label="Mapa de encuestas por estado"></div></div></div>
       <p class="nota">Toque un punto para ver la fila del Excel de SISA, el encuestador y qué hacer. Un punto con varias encuestas encima es señal de GPS repetido.</p>
     </div></section>
 
@@ -216,7 +235,7 @@ function iniciar(){
   $('fMun').onchange=function(){llenarEnc();pintar()};
   ['fEnc','fEst','fTipo'].forEach(function(i){$(i).onchange=pintar});
   $('limpiar').onclick=function(){['fAro','fMun','fEnc','fEst','fTipo'].forEach(function(i){$(i).value=''});llenarMun();llenarEnc();pintar()};
-  $('mOk').onchange=mapa;$('mLim').onchange=mapa;$('aObs').onchange=ajustes;$('aXls').onclick=exportar;
+  $('aObs').onchange=ajustes;$('aXls').onclick=exportar;
   document.querySelectorAll('.module').forEach(function(m){var b=document.createElement('button');b.type='button';b.className='tg noprint';b.setAttribute('aria-label','Mostrar u ocultar');
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>';
     var f=function(){m.classList.toggle('collapsed');if(m.id==='m2'&&MAP)setTimeout(function(){MAP.invalidateSize()},50)};b.onclick=f;m.querySelector('h2').onclick=f;m.appendChild(b)});
@@ -241,29 +260,56 @@ function kpis(){var L=filtradas(true),c=cuenta(L),n=L.length,ef=n-c[0],todo=!$('
     ['ob','Con observación',fmt(c[2]),pct(c[2],n)+' %'],['ok','Conformes',pct(c[3],n)+' %',fmt(c[3])+' encuestas']];
   $('kpis').innerHTML=k.map(function(x){return '<div class="kpi '+x[0]+'"><div class="n">'+x[2]+'</div><p>'+x[1]+'</p><small>'+x[3]+'</small></div>'}).join('')}
 
+var ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/',BASES=null,BASE_ACT='',REF=null,MLAB=null,AJUSTAR=true;
+function capaEsri(srv,nat){return window.L.tileLayer(ESRI+srv+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:nat||19,attribution:'Mapa base: Esri, Maxar, Earthstar Geographics, HERE, Garmin, &copy; OpenStreetMap y comunidad de usuarios GIS'})}
+function iniciarMapa(){var Lf=window.L;
+  MAP=Lf.map('mapa',{preferCanvas:true,scrollWheelZoom:false}).setView([4.2,-76.3],8);
+  BASES=[['gris','Gris claro',function(){return[capaEsri('Canvas/World_Light_Gray_Base',16),capaEsri('Canvas/World_Light_Gray_Reference',16)]}],
+    ['topo','Topográfico',function(){return[capaEsri('World_Topo_Map')]}],
+    ['calles','Calles',function(){return[capaEsri('World_Street_Map')]}],
+    ['sat','Satélite',function(){return[capaEsri('World_Imagery')]}],
+    ['satn','Satélite con nombres',function(){return[capaEsri('World_Imagery'),capaEsri('Reference/World_Boundaries_and_Places')]}],
+    ['oscuro','Gris oscuro',function(){return[capaEsri('Canvas/World_Dark_Gray_Base',16),capaEsri('Canvas/World_Dark_Gray_Reference',16)]}]];
+  var ini='gris';try{ini=localStorage.getItem('cal711_base')||'gris'}catch(e){}
+  $('pBase').innerHTML=BASES.map(function(b){return '<label><input type="radio" name="base" value="'+b[0]+'"'+(b[0]===ini?' checked':'')+'>'+b[1]+'</label>'}).join('');
+  [].forEach.call(document.querySelectorAll('#pBase input'),function(i){i.onchange=function(){ponerBase(i.value)}});
+  ponerBase(ini);
+  $('pEst').innerHTML=EST.map(function(e,i){return '<label><input type="checkbox" class="pe" value="'+i+'" checked><span class="dotc" style="background:'+COLE[i]+'"></span>'+e+'<span class="c" id="pc'+i+'"></span></label>'}).join('');
+  [].forEach.call(document.querySelectorAll('#pEst input'),function(i){i.onchange=function(){AJUSTAR=false;mapa()}});
+  ['lRep','lNom','lTam'].forEach(function(i){$(i).oninput=$(i).onchange=function(){AJUSTAR=false;mapa()}});
+  $('lLim').onchange=limites;$('lRef').onchange=referencia;
+  $('lAjus').onclick=function(){AJUSTAR=true;mapa()};
+  fetch('../seguimiento_paer/assets/geo/valle_municipios.json').then(function(r){return r.json()}).then(function(g){GEO=g;limites();AJUSTAR=false;mapa()}).catch(function(){});
+}
+var BASE_CAPAS=[];
+function ponerBase(k){BASE_CAPAS.forEach(function(c){MAP.removeLayer(c)});var b=BASES.filter(function(x){return x[0]===k})[0]||BASES[0];
+  BASE_CAPAS=b[2]();BASE_CAPAS.forEach(function(c,i){c.addTo(MAP);if(i)c.setZIndex(5)});BASE_ACT=b[0];try{localStorage.setItem('cal711_base',b[0])}catch(e){}if(CAPA){AJUSTAR=false;setTimeout(mapa,0)}
+  var osc=b[0]==='oscuro'||b[0].indexOf('sat')===0;if(LIM)LIM.setStyle({color:osc?'#ffffff':'#33414d'});referencia()}
+function referencia(){if(REF){MAP.removeLayer(REF);REF=null}if($('lRef').checked&&BASE_ACT!=='satn'){REF=capaEsri('Reference/World_Boundaries_and_Places').addTo(MAP);REF.setZIndex(6)}}
+function limites(){var Lf=window.L;if(LIM){MAP.removeLayer(LIM);LIM=null}
+  if(GEO&&$('lLim').checked){var osc=BASE_ACT==='oscuro'||BASE_ACT.indexOf('sat')===0;LIM=Lf.geoJSON(GEO,{style:{color:osc?'#ffffff':'#33414d',weight:1.2,fill:false,opacity:.75},interactive:false}).addTo(MAP)}
+  nombres()}
+function nombres(){var Lf=window.L;if(MLAB){MAP.removeLayer(MLAB);MLAB=null}if(!GEO||!$('lNom').checked)return;MLAB=Lf.layerGroup();
+  var hay={};R.forEach(function(r){hay[String(r.mun).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'')]=1});
+  GEO.features.forEach(function(f){var k=String(f.properties.clave||f.properties.nombre).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');if(!hay[k])return;
+    var c=Lf.geoJSON(f).getBounds().getCenter();MLAB.addLayer(Lf.marker(c,{opacity:0,interactive:false}).bindTooltip(f.properties.nombre,{permanent:true,direction:'center',className:'mlab'}))});
+  MLAB.addTo(MAP)}
 function mapa(){
   if(typeof window.L==='undefined'){$('mapa').innerHTML='<p class="empty" style="padding:16px">No se pudo cargar el mapa.</p>';return}
-  var Lf=window.L;
-  if(!MAP){MAP=Lf.map('mapa',{preferCanvas:true,scrollWheelZoom:false}).setView([4.2,-76.3],8);
-    var BASE={'Mapa claro':Lf.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}),
-      'Calles':Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, HERE, Garmin, &copy; OpenStreetMap'}),
-      'Satélite':Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'})};
-    var fallos=0;BASE['Mapa claro'].on('tileerror',function(){if(++fallos===6&&MAP.hasLayer(BASE['Mapa claro'])){MAP.removeLayer(BASE['Mapa claro']);BASE['Calles'].addTo(MAP)}});
-    BASE['Mapa claro'].addTo(MAP);Lf.control.layers(BASE,null,{position:'topright',collapsed:false}).addTo(MAP);
-    $('mLeg').innerHTML=EST.map(function(e,i){return '<span><i style="background:'+COLE[i]+'"></i>'+e+'</span>'}).join('')+'<span>Punto grande: varias encuestas en el mismo sitio</span>';
-    fetch('../seguimiento_paer/assets/geo/valle_municipios.json').then(function(r){return r.json()}).then(function(g){GEO=g;mapa()}).catch(function(){});}
-  if(LIM){MAP.removeLayer(LIM);LIM=null}
-  if(GEO&&$('mLim').checked){LIM=Lf.geoJSON(GEO,{style:{color:'#33414d',weight:1,fill:false,opacity:.6},interactive:false}).addTo(MAP)}
+  var Lf=window.L;if(!MAP)iniciarMapa();
   if(CAPA)MAP.removeLayer(CAPA);CAPA=Lf.layerGroup();
-  var L=filtradas(),sin=0,ok=$('mOk').checked,P={},B=[];
-  L.forEach(function(r){if(r.lat==null){sin++;return}var k=r.lat+','+r.lon;(P[k]=P[k]||[]).push(r)});
-  Object.keys(P).forEach(function(k){var g=P[k];g.sort(function(a,b){return a.e-b.e});var w=g[0].e;if(w===3&&!ok)return;
-    var rad=g.length>1?Math.min(14,5+2*Math.sqrt(g.length)):(w===3?4:5.5);
-    var cm=Lf.circleMarker([g[0].lat,g[0].lon],{radius:rad,color:'#fff',weight:1,fillColor:COLE[w],fillOpacity:w===3?.65:.9});
-    cm.bindPopup(function(){return popup(g)},{maxWidth:320});CAPA.addLayer(cm);B.push([g[0].lat,g[0].lon])});
-  CAPA.addTo(MAP);
-  if(B.length)MAP.fitBounds(B,{padding:[20,20],maxZoom:15});
-  $('r2').textContent=fmt(L.length)+' encuestas según los filtros'+(sin?' · '+fmt(sin)+' sin coordenadas (no salen en el mapa)':'')+'.';
+  var vis={};[].forEach.call(document.querySelectorAll('#pEst input'),function(i){vis[i.value]=i.checked});
+  var L=filtradas(),sin=0,P={},B=[],cnt=[0,0,0,0],tam=Number($('lTam').value)||1,rep=$('lRep').checked,nrep=0;
+  L.forEach(function(r){cnt[r.e]++;if(r.lat==null){sin++;return}if(!vis[r.e])return;var k=r.lat+','+r.lon;(P[k]=P[k]||[]).push(r)});
+  EST.forEach(function(e,i){var c=$('pc'+i);if(c)c.textContent=fmt(cnt[i])});
+  Object.keys(P).forEach(function(k){var g=P[k];g.sort(function(a,b){return a.e-b.e});var w=g[0].e,ll=[g[0].lat,g[0].lon];
+    var rad=(g.length>1?Math.min(14,5+2*Math.sqrt(g.length)):(w===3?4:5.5))*tam;
+    if(rep&&g.length>1){nrep++;CAPA.addLayer(Lf.circleMarker(ll,{radius:rad+4*tam,color:(BASE_ACT==='oscuro'||BASE_ACT.indexOf('sat')===0)?'#ffffff':'#17324d',weight:2,fill:false,interactive:false}))}
+    var cm=Lf.circleMarker(ll,{radius:rad,color:'#fff',weight:1,fillColor:COLE[w],fillOpacity:w===3?.7:.92});
+    cm.bindPopup(function(){return popup(g)},{maxWidth:320});CAPA.addLayer(cm);B.push(ll)});
+  CAPA.addTo(MAP);nombres();
+  if(AJUSTAR&&B.length)MAP.fitBounds(B,{padding:[20,20],maxZoom:15});AJUSTAR=true;
+  $('r2').textContent=fmt(L.length)+' encuestas según los filtros'+(sin?' · '+fmt(sin)+' sin coordenadas (no salen en el mapa)':'')+(rep&&nrep?' · '+fmt(nrep)+' puntos con varias encuestas (anillo oscuro)':'')+'.';
 }
 function popup(g){var h='<div class="pp">';if(g.length>1)h+='<p><b>'+g.length+' encuestas en este mismo punto</b></p>';
   g.slice(0,6).forEach(function(r,i){h+=(i?'<hr style="border:0;border-top:1px solid #e8eef3;margin:6px 0">':'')+'<p>'+chip(r.e)+'</p><p><b>Fila SISA '+r.fila+'</b> · '+fcorta(r.f)+'</p><p>'+esc(cap(r.mun))+(r.barrio?' · '+esc(r.barrio):'')+'</p><p class="t">Encuestador: '+esc(cap(D.enc[r.enc].nombre))+'</p><p class="t">Vivienda '+esc(String(r.viv).toLowerCase())+' · '+esc(String(r.suelo).toLowerCase())+'</p>';
