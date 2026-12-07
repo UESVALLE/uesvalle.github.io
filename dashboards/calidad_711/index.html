@@ -245,7 +245,11 @@ function mapa(){
   if(typeof window.L==='undefined'){$('mapa').innerHTML='<p class="empty" style="padding:16px">No se pudo cargar el mapa.</p>';return}
   var Lf=window.L;
   if(!MAP){MAP=Lf.map('mapa',{preferCanvas:true,scrollWheelZoom:false}).setView([4.2,-76.3],8);
-    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(MAP);
+    var BASE={'Mapa claro':Lf.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}),
+      'Calles':Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, HERE, Garmin, &copy; OpenStreetMap'}),
+      'Satélite':Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'})};
+    var fallos=0;BASE['Mapa claro'].on('tileerror',function(){if(++fallos===6&&MAP.hasLayer(BASE['Mapa claro'])){MAP.removeLayer(BASE['Mapa claro']);BASE['Calles'].addTo(MAP)}});
+    BASE['Mapa claro'].addTo(MAP);Lf.control.layers(BASE,null,{position:'topright',collapsed:false}).addTo(MAP);
     $('mLeg').innerHTML=EST.map(function(e,i){return '<span><i style="background:'+COLE[i]+'"></i>'+e+'</span>'}).join('')+'<span>Punto grande: varias encuestas en el mismo sitio</span>';
     fetch('../seguimiento_paer/assets/geo/valle_municipios.json').then(function(r){return r.json()}).then(function(g){GEO=g;mapa()}).catch(function(){});}
   if(LIM){MAP.removeLayer(LIM);LIM=null}
