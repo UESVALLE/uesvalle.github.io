@@ -52,15 +52,21 @@ select,input[type=text],input[type=password]{border:1px solid var(--line);border
 .chip.e0,.chip.ALTO{background:var(--ncbg);color:#8e2f28}.chip.e1{background:var(--pvbg);color:#8a4b06}.chip.e2,.chip.MEDIO{background:var(--obbg);color:#6f5806}.chip.e3,.chip.BAJO{background:var(--okbg);color:#1d6b52}
 .legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:6px 0 10px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-#mapa{height:600px;border:1px solid var(--line);border-radius:12px;background:#f5f8fb}
+#mapa{height:680px;border:1px solid var(--line);border-radius:12px;background:#f5f8fb}
 .mapgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
-.panel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfcfd;font-size:13.5px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfcfd;font-size:13.5px;max-height:680px;overflow:auto}
 .panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin:2px 0 6px}.panel h3:not(:first-child){margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}
 .panel label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;color:var(--ink)}.panel input{accent-color:var(--navy);margin:0}
 .panel label .c{margin-left:auto;color:var(--ink3);font-variant-numeric:tabular-nums;font-size:12.5px}
 .panel .dotc{width:12px;height:12px;border-radius:50%;flex:0 0 12px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .panel .ring{width:12px;height:12px;border-radius:50%;flex:0 0 12px;border:2px solid #17324d}
 .panel input[type=range]{width:100%;margin-top:4px}
+.tlab{background:none;border:0}.tlab div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;border-radius:7px;padding:1px 6px;font:700 11px var(--f);box-shadow:0 1px 3px rgba(0,0,0,.08);pointer-events:none}
+.tlab.mu div{background:rgba(255,255,255,.82);color:#5b21b6;border:1px solid rgba(91,33,182,.2)}.tlab.mu.sel div{background:rgba(254,240,138,.95);border-color:#f59e0b;color:#92400e;font-size:12.5px}
+.tlab.ve div{background:rgba(255,255,255,.7);color:#475467;border:1px solid rgba(71,84,103,.15);font-size:9.5px;font-weight:600}
+.tlab.ri div{background:rgba(255,255,255,.72);color:#0369a1;border:1px solid rgba(3,105,161,.18);font-size:10px}
+.tlab.cp div{background:rgba(255,255,255,.8);color:#92400e;border:1px solid rgba(180,83,9,.2);font-size:10px}
+.panel .sub{padding-left:22px;color:var(--ink2)}.panel small.st{display:block;color:var(--ink3);font-size:12px;margin-top:4px}
 .mlab{background:none;border:0;box-shadow:none;font:600 11px var(--f);color:#17324d;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}.mlab:before{display:none}
 .leaflet-popup-content{font:13px/1.45 var(--f);color:var(--ink);margin:10px 12px}.leaflet-popup-content b{color:var(--navy)}
 .pp .t{font-size:12px;color:var(--ink3)}.pp ul{margin:4px 0 0;padding-left:18px}
@@ -90,7 +96,7 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
   .filtros{padding:8px 12px;position:static}.pill{white-space:nowrap;font-size:12px}.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toolbar select{max-width:none;width:100%}
   .kpis{grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 2px}.kpi .n{font-size:21px}
   .module{margin:10px}.mh{padding:12px 14px 2px;padding-right:60px}.mh h2{font-size:20px}.tg{top:10px;right:10px;width:34px;height:34px}.mb{padding:8px 12px 14px}
-  .est{grid-template-columns:1fr}#mapa{height:440px}.mapgrid{grid-template-columns:1fr}
+  .est{grid-template-columns:1fr}#mapa{height:440px}.mapgrid{grid-template-columns:1fr}.panel{max-height:none}
   table{font-size:12.5px}th{font-size:10px;padding:6px 4px}td{padding:6px 4px}.xs{display:none}
 }
 @media print{#gate,.noprint,.tg,.filtros{display:none!important}body{background:#fff}.module{box-shadow:none;break-inside:avoid}.scroll{max-height:none}}
@@ -142,16 +148,26 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
       <div class="panel noprint" id="panel">
         <h3>Mapa base (ArcGIS)</h3><div id="pBase"></div>
         <h3>Encuestas por estado</h3><div id="pEst"></div>
-        <h3>Capas</h3>
+        <h3>Capas territoriales (ArcGIS UESVALLE)</h3>
+        <label><input type="checkbox" id="tMun" checked><span class="dotc" style="background:#c4b5fd;border-radius:3px"></span>Municipios</label>
+        <label class="sub"><input type="checkbox" id="tMunLab" checked>Etiquetas de municipios</label>
+        <label><input type="checkbox" id="tVer" checked><span class="dotc" style="background:#f5f6f7;border-radius:3px"></span>Veredas</label>
+        <label class="sub"><input type="checkbox" id="tVerLab" checked>Etiquetas de veredas (al acercar)</label>
+        <label><input type="checkbox" id="tCp"><span class="dotc" style="background:#f59e0b"></span>Centros poblados</label>
+        <label class="sub"><input type="checkbox" id="tCpLab" checked>Etiquetas de centros poblados</label>
+        <label><input type="checkbox" id="tRio"><span class="dotc" style="background:#0ea5e9;border-radius:2px;height:4px"></span>Ríos</label>
+        <label class="sub"><input type="checkbox" id="tRioLab">Etiquetas de ríos</label>
+        <label><input type="checkbox" id="tVia"><span class="dotc" style="background:#475569;border-radius:2px;height:4px"></span>Vías principales</label>
+        <label><input type="checkbox" id="tCon" checked><span class="dotc" style="background:#fff;border:2px solid #111827;border-radius:3px"></span>Contorno del Valle</label>
+        <small class="st" id="tEst">Cargando capas de ArcGIS…</small>
+        <h3>Otras capas</h3>
         <label><input type="checkbox" id="lRep" checked><span class="ring"></span>Resaltar GPS repetido</label>
-        <label><input type="checkbox" id="lLim" checked>Límites municipales</label>
-        <label><input type="checkbox" id="lNom">Nombres de municipios</label>
         <label><input type="checkbox" id="lRef">Nombres de lugares (Esri)</label>
         <h3>Tamaño de los puntos</h3><input type="range" id="lTam" min="0.6" max="2" step="0.1" value="1" aria-label="Tamaño de los puntos">
         <button type="button" class="lnk" id="lAjus" style="padding:8px 0 0">Ajustar a los puntos</button>
       </div>
       <div><div id="mapa" role="region" aria-label="Mapa de encuestas por estado"></div></div></div>
-      <p class="nota">Toque un punto para ver la fila del Excel de SISA, el encuestador y qué hacer. Un punto con varias encuestas encima es señal de GPS repetido.</p>
+      <p class="nota">Use la rueda del mouse dentro del mapa para acercar o alejar. Toque un punto para ver la fila del Excel de SISA, el encuestador y qué hacer. Las etiquetas de veredas aparecen desde el nivel de zoom 12.</p>
     </div></section>
 
   <section class="module" id="m3"><div class="mh"><h2>Riesgo por encuestador</h2><p class="res" id="r3"></p></div>
@@ -184,6 +200,7 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.14/dist/esri-leaflet.js"></script>
 <script>
 (function(){
 'use strict';
@@ -263,7 +280,8 @@ function kpis(){var L=filtradas(true),c=cuenta(L),n=L.length,ef=n-c[0],todo=!$('
 var ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/',BASES=null,BASE_ACT='',REF=null,MLAB=null,AJUSTAR=true;
 function capaEsri(srv,nat){return window.L.tileLayer(ESRI+srv+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:nat||19,attribution:'Mapa base: Esri, Maxar, Earthstar Geographics, HERE, Garmin, &copy; OpenStreetMap y comunidad de usuarios GIS'})}
 function iniciarMapa(){var Lf=window.L;
-  MAP=Lf.map('mapa',{preferCanvas:true,scrollWheelZoom:false}).setView([4.2,-76.3],8);
+  MAP=Lf.map('mapa',{preferCanvas:true,scrollWheelZoom:true,wheelPxPerZoomLevel:90}).setView([4.2,-76.3],8);
+  MAP.createPane('terr').style.zIndex=350;MAP.getPane('terr').style.pointerEvents='none';MAP.createPane('tlab').style.zIndex=390;MAP.getPane('tlab').style.pointerEvents='none';
   BASES=[['gris','Gris claro',function(){return[capaEsri('Canvas/World_Light_Gray_Base',16),capaEsri('Canvas/World_Light_Gray_Reference',16)]}],
     ['topo','Topográfico',function(){return[capaEsri('World_Topo_Map')]}],
     ['calles','Calles',function(){return[capaEsri('World_Street_Map')]}],
@@ -276,23 +294,54 @@ function iniciarMapa(){var Lf=window.L;
   ponerBase(ini);
   $('pEst').innerHTML=EST.map(function(e,i){return '<label><input type="checkbox" class="pe" value="'+i+'" checked><span class="dotc" style="background:'+COLE[i]+'"></span>'+e+'<span class="c" id="pc'+i+'"></span></label>'}).join('');
   [].forEach.call(document.querySelectorAll('#pEst input'),function(i){i.onchange=function(){AJUSTAR=false;mapa()}});
-  ['lRep','lNom','lTam'].forEach(function(i){$(i).oninput=$(i).onchange=function(){AJUSTAR=false;mapa()}});
-  $('lLim').onchange=limites;$('lRef').onchange=referencia;
+  ['lRep','lTam'].forEach(function(i){$(i).oninput=$(i).onchange=function(){AJUSTAR=false;mapa()}});
+  $('lRef').onchange=referencia;
+  initTerritorial();
   $('lAjus').onclick=function(){AJUSTAR=true;mapa()};
   fetch('../seguimiento_paer/assets/geo/valle_municipios.json').then(function(r){return r.json()}).then(function(g){GEO=g;limites();AJUSTAR=false;mapa()}).catch(function(){});
 }
 var BASE_CAPAS=[];
 function ponerBase(k){BASE_CAPAS.forEach(function(c){MAP.removeLayer(c)});var b=BASES.filter(function(x){return x[0]===k})[0]||BASES[0];
   BASE_CAPAS=b[2]();BASE_CAPAS.forEach(function(c,i){c.addTo(MAP);if(i)c.setZIndex(5)});BASE_ACT=b[0];try{localStorage.setItem('cal711_base',b[0])}catch(e){}if(CAPA){AJUSTAR=false;setTimeout(mapa,0)}
-  var osc=b[0]==='oscuro'||b[0].indexOf('sat')===0;if(LIM)LIM.setStyle({color:osc?'#ffffff':'#33414d'});referencia()}
+  if(LIM)LIM.setStyle({color:oscuro()?'#ffffff':'#33414d'});['mun','ver','via','con'].forEach(function(k){if(TERR[k]&&TERR[k].setStyle)TERR[k].setStyle(k==='mun'?estiloMun:TERR[k].options.style)});referencia()}
 function referencia(){if(REF){MAP.removeLayer(REF);REF=null}if($('lRef').checked&&BASE_ACT!=='satn'){REF=capaEsri('Reference/World_Boundaries_and_Places').addTo(MAP);REF.setZIndex(6)}}
+var LOCAL_LIM=false,TERR={},TLAB={};
+function kn(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'')}
+function primero(p,ks){for(var i=0;i<ks.length;i++){var v=p[ks[i]];if(v!=null&&String(v).trim()!=='')return String(v).trim()}return ''}
+var NOMB={mun:['MPIO_CNMBR','MUNICIPIO','NOM_MUN','NOMBRE','MPIO','NAME'],ver:['NOMBRE_VER','NOMBRE','VEREDA'],rio:['NOM1_DRENAJE','NOMBRE','RIO'],cp:['NOMBRE','NOM_CPOB','CPOB_CNMBR','NOMBRE_CP','CENTRO','NOM_CENTRO']};
+var CAPAS_T=[['mun','tMun','tMunLab',0],['ver','tVer','tVerLab',12],['cp','tCp','tCpLab',11],['rio','tRio','tRioLab',10],['via','tVia',null,0],['con','tCon',null,0]];
+function oscuro(){return BASE_ACT==='oscuro'||BASE_ACT.indexOf('sat')===0}
+function estiloMun(f){var sel=$('fMun').value&&kn(primero((f&&f.properties)||{},NOMB.mun))===kn($('fMun').value);var o=oscuro();
+  return{pane:'terr',color:sel?'#d97706':(o?'#e9d5ff':'#8b5cf6'),weight:sel?4:1.8,fillColor:sel?'#facc15':'#c4b5fd',fillOpacity:sel?.18:.04}}
+function initTerritorial(){var Lf=window.L;
+  if(!Lf.esri){LOCAL_LIM=true;$('tEst').textContent='No cargó la librería de ArcGIS: se muestran los límites municipales del archivo local.';limites();return}
+  var U='https://services5.arcgis.com/l23kE3b7uPnZIuaB/arcgis/rest/services/',errores=0;
+  function fl(o){o.pane='terr';var c=Lf.esri.featureLayer(o);c.on('requesterror',function(){if(++errores===1){$('tEst').textContent='Algunas capas de ArcGIS no respondieron.'}if(c===TERR.mun){LOCAL_LIM=true;limites()}});c.on('load',function(){$('tEst').textContent='Capas: servicios ArcGIS de UESVALLE (CARTOGRAFIA_BASE).';if(c===TERR.mun&&LOCAL_LIM){var n=0;c.eachFeature(function(){n++});if(n){LOCAL_LIM=false;limites()}}etiquetas()});return c}
+  TERR.mun=fl({url:U+'CARTOGRAFIA_BASE/FeatureServer/2',style:estiloMun});
+  TERR.ver=fl({url:U+'CARTOGRAFIA_BASE/FeatureServer/4',style:function(){return{pane:'terr',color:oscuro()?'#cbd5e1':'#aab2bd',weight:.7,fillColor:'#f5f6f7',fillOpacity:.02}}});
+  TERR.cp=fl({url:U+'CARTOGRAFIA_BASE/FeatureServer/1',pointToLayer:function(g,ll){return Lf.circleMarker(ll,{pane:'terr',radius:4,color:'#b45309',fillColor:'#f59e0b',fillOpacity:.85,weight:1})}});
+  TERR.rio=fl({url:U+'Sedes_Educativas_WFL1/FeatureServer/4',style:function(){return{pane:'terr',color:'#0ea5e9',weight:1.6}}});
+  TERR.via=fl({url:U+'Sedes_Educativas_WFL1/FeatureServer/3',style:function(){return{pane:'terr',color:oscuro()?'#e2e8f0':'#475569',weight:1.6}}});
+  TERR.con=fl({url:U+'Sedes_Educativas_WFL1/FeatureServer/8',style:function(){return{pane:'terr',color:oscuro()?'#ffffff':'#111827',weight:2.4,fillOpacity:0}}});
+  CAPAS_T.forEach(function(c){TLAB[c[0]]=Lf.layerGroup();$(c[1]).onchange=territorial;if(c[2])$(c[2]).onchange=territorial});
+  MAP.on('zoomend',etiquetas);territorial()}
+function territorial(){if(LOCAL_LIM){limites();return}if(!TERR.mun)return;
+  CAPAS_T.forEach(function(c){var on=$(c[1]).checked,L_=TERR[c[0]];if(on&&!MAP.hasLayer(L_))L_.addTo(MAP);if(!on&&MAP.hasLayer(L_))MAP.removeLayer(L_)});etiquetas()}
+function etiquetas(){var Lf=window.L;if(!TERR.mun)return;var z=MAP.getZoom(),b=MAP.getBounds().pad(.1);
+  CAPAS_T.forEach(function(c){var k=c[0],G=TLAB[k];if(!c[2])return;G.clearLayers();
+    var on=$(c[1]).checked&&$(c[2]).checked&&z>=c[3];if(!on){if(MAP.hasLayer(G))MAP.removeLayer(G);return}
+    var selm=kn($('fMun').value),n=0;
+    TERR[k].eachFeature(function(f){if(n>600)return;var p=(f.feature&&f.feature.properties)||{},nom=primero(p,NOMB[k]);if(!nom)return;
+      var ll=f.getLatLng?f.getLatLng():(f.getBounds&&f.getBounds().isValid()?f.getBounds().getCenter():null);if(!ll||(k!=='mun'&&!b.contains(ll)))return;
+      var cl='tlab '+(k==='mun'?'mu':k==='ver'?'ve':k==='rio'?'ri':'cp')+(k==='mun'&&selm&&kn(nom)===selm?' sel':'');
+      if(k==='cp')ll=Lf.latLng(ll.lat+0.0025,ll.lng);
+      G.addLayer(Lf.marker(ll,{pane:'tlab',interactive:false,keyboard:false,icon:Lf.divIcon({className:cl,iconSize:[0,0],html:'<div>'+esc(cap(nom))+'</div>'})}));n++});
+    if(!MAP.hasLayer(G))G.addTo(MAP)})}
 function limites(){var Lf=window.L;if(LIM){MAP.removeLayer(LIM);LIM=null}
-  if(GEO&&$('lLim').checked){var osc=BASE_ACT==='oscuro'||BASE_ACT.indexOf('sat')===0;LIM=Lf.geoJSON(GEO,{style:{color:osc?'#ffffff':'#33414d',weight:1.2,fill:false,opacity:.75},interactive:false}).addTo(MAP)}
+  if(LOCAL_LIM&&GEO&&$('tMun').checked){LIM=Lf.geoJSON(GEO,{pane:'terr',style:{color:oscuro()?'#ffffff':'#33414d',weight:1.2,fill:false,opacity:.75},interactive:false}).addTo(MAP)}
   nombres()}
-function nombres(){var Lf=window.L;if(MLAB){MAP.removeLayer(MLAB);MLAB=null}if(!GEO||!$('lNom').checked)return;MLAB=Lf.layerGroup();
-  var hay={};R.forEach(function(r){hay[String(r.mun).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'')]=1});
-  GEO.features.forEach(function(f){var k=String(f.properties.clave||f.properties.nombre).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');if(!hay[k])return;
-    var c=Lf.geoJSON(f).getBounds().getCenter();MLAB.addLayer(Lf.marker(c,{opacity:0,interactive:false}).bindTooltip(f.properties.nombre,{permanent:true,direction:'center',className:'mlab'}))});
+function nombres(){var Lf=window.L;if(MLAB){MAP.removeLayer(MLAB);MLAB=null}if(!LOCAL_LIM||!GEO||!$('tMun').checked||!$('tMunLab').checked)return;MLAB=Lf.layerGroup();
+  GEO.features.forEach(function(f){var c=Lf.geoJSON(f).getBounds().getCenter();MLAB.addLayer(Lf.marker(c,{pane:'tlab',interactive:false,icon:Lf.divIcon({className:'tlab mu',iconSize:[0,0],html:'<div>'+esc(f.properties.nombre)+'</div>'})}))});
   MLAB.addTo(MAP)}
 function mapa(){
   if(typeof window.L==='undefined'){$('mapa').innerHTML='<p class="empty" style="padding:16px">No se pudo cargar el mapa.</p>';return}
@@ -307,7 +356,7 @@ function mapa(){
     if(rep&&g.length>1){nrep++;CAPA.addLayer(Lf.circleMarker(ll,{radius:rad+4*tam,color:(BASE_ACT==='oscuro'||BASE_ACT.indexOf('sat')===0)?'#ffffff':'#17324d',weight:2,fill:false,interactive:false}))}
     var cm=Lf.circleMarker(ll,{radius:rad,color:'#fff',weight:1,fillColor:COLE[w],fillOpacity:w===3?.7:.92});
     cm.bindPopup(function(){return popup(g)},{maxWidth:320});CAPA.addLayer(cm);B.push(ll)});
-  CAPA.addTo(MAP);nombres();
+  CAPA.addTo(MAP);if(TERR.mun&&!LOCAL_LIM){TERR.mun.setStyle(estiloMun);etiquetas()}
   if(AJUSTAR&&B.length)MAP.fitBounds(B,{padding:[20,20],maxZoom:15});AJUSTAR=true;
   $('r2').textContent=fmt(L.length)+' encuestas según los filtros'+(sin?' · '+fmt(sin)+' sin coordenadas (no salen en el mapa)':'')+(rep&&nrep?' · '+fmt(nrep)+' puntos con varias encuestas (anillo oscuro)':'')+'.';
 }
