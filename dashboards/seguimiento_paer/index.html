@@ -7,7 +7,7 @@
 <title>Seguimiento Actividades PAER · Agua para consumo humano y saneamiento básico</title>
 <style>
 :root{--ink:#17324d;--ink2:#4b6075;--ink3:#7d8e9e;--navy:#1f4e79;--blue:#2e6f9e;--amber:#e0a33a;--dig:#1f4e79;--evid:#8fb8db;--track:#e3e9ef;--page:#eef3f7;--line:#d5dfe8;--line2:#e8eef3;
---meta:#1f7a45;--metabg:#1f7a45;--ok:#8cc63f;--okbg:#d6ee8f;--warn:#e0b030;--warnbg:#fbeab0;--bad:#e08a4a;--badbg:#fadcc4;--pend:#b8c2cc;--pendbg:#e3e8ed;--red:#b9473f;
+--meta:#1f7a45;--metabg:#1f7a45;--ok:#8cc63f;--okbg:#d6ee8f;--warn:#e0b030;--warnbg:#fbeab0;--bad:#e08a4a;--badbg:#fadcc4;--pend:#d9645a;--pendbg:#f7d9d6;--red:#b9473f;
 --f:"Segoe UI","Fira Sans",Arial,sans-serif;--shadow:0 2px 0 rgba(31,78,121,.04),0 8px 24px rgba(31,78,121,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}html,body{margin:0}
 body{background:var(--page);color:var(--ink);font:400 15px/1.5 var(--f)}
@@ -56,7 +56,7 @@ select,input[type=text],input[type=password]{border:1px solid var(--line);border
 .track i{display:block;height:100%}
 .chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center;border-radius:99px;padding:2px 9px;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
 .chip:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.9}
-.chip.meta{background:var(--metabg);color:#fff}.chip.meta span{color:#fff}.chip.ok{background:var(--okbg);color:#3d5a06}.chip.warn{background:var(--warnbg);color:#7a5404}.chip.bad{background:var(--badbg);color:#93450f}.chip.pend{background:var(--pendbg);color:#5d6b78}
+.chip.meta{background:var(--metabg);color:#fff}.chip.meta span{color:#fff}.chip.ok{background:var(--okbg);color:#3d5a06}.chip.warn{background:var(--warnbg);color:#7a5404}.chip.bad{background:var(--badbg);color:#93450f}.chip.pend{background:var(--pendbg);color:#9b2f27}
 .chip span{color:var(--ink)}
 .chip.na{background:var(--line2);color:var(--ink3);font-weight:600;font-size:12px}.chip.na:before{display:none}.chip.na span{color:var(--ink2)}
 .bars .tot{font-weight:700;color:var(--ink)}.bars .sepr{grid-column:1/-1;border-top:2px solid var(--line);height:0;margin:2px 0}
@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.fa{font-weig
 .mx th.mun,.mx td.mun{text-align:left;position:sticky;left:0;background:#fff;z-index:1;white-space:nowrap;padding-left:6px}.mx th.mun{z-index:2}
 .mx tr.tot td{border-top:2px solid var(--line);font-weight:700}
 .mc{display:block;min-width:48px;border-radius:6px;padding:4px 3px;font-variant-numeric:tabular-nums;font-weight:600}
-.mc.meta{background:var(--metabg);color:#fff}.mc.ok{background:var(--okbg);color:#3d5a06}.mc.warn{background:var(--warnbg);color:#7a5404}.mc.bad{background:var(--badbg);color:#93450f}.mc.pend{background:var(--pendbg);color:#5d6b78}.mc.na{background:#fff;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink3);font-weight:400}
+.mc.meta{background:var(--metabg);color:#fff}.mc.ok{background:var(--okbg);color:#3d5a06}.mc.warn{background:var(--warnbg);color:#7a5404}.mc.bad{background:var(--badbg);color:#93450f}.mc.pend{background:var(--pendbg);color:#9b2f27}.mc.na{background:#fff;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink3);font-weight:400}
 .foot{padding:8px 28px;color:var(--ink3);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .foot button{background:none;border:0;color:var(--blue);cursor:pointer;text-decoration:underline}
 #gate{position:fixed;inset:0;background:linear-gradient(160deg,#eaf2fa,#dbeafb);display:flex;align-items:center;justify-content:center;z-index:50}
@@ -570,8 +570,8 @@ function tablaMun(){
   L.forEach(function(m){h+='<tr><td>'+esc(m.nombre)+'</td><td class="num">'+m.prog+'</td><td class="num">'+(m.evid+m.dig)+'</td><td class="num">'+m.dig+'</td><td>'+chip(m.av)+'</td></tr>'});
   $('tMun').innerHTML=h;
 }
-var COL={meta:'#1f7a45',ok:'#9fcf4a',warn:'#e8c04a',bad:'#eba070',pend:'#c9d3dc'};
-function color(m){if(!m||!m.prog)return'#e3e9ef';if(!(m.evid+m.dig))return'#c9d3dc';return COL[nivel(m.av).c]}
+var COL={meta:'#1f7a45',ok:'#9fcf4a',warn:'#e8c04a',bad:'#eba070',pend:'#e2716a'};
+function color(m){if(!m||!m.prog)return'#e3e9ef';if(!(m.evid+m.dig))return COL.pend;return COL[nivel(m.av).c]}
 var GEO=null;
 async function mapa(){
   var svg=$('mapa');
@@ -596,7 +596,7 @@ async function mapa(){
     paths+='<path d="'+d(f.geometry)+'" fill="'+color(m)+'"><title>'+esc(t)+'</title></path>';
     var c=centro(f.geometry);labels+='<text x="'+c[0].toFixed(1)+'" y="'+c[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle">'+esc(f.properties.nombre)+'</text>'});
   svg.innerHTML=paths+labels;
-  $('mapLeg').innerHTML='<span><i style="background:#e3e9ef"></i>Sin programación</span><span><i style="background:#c9d3dc"></i>0 % Por iniciar</span><span><i style="background:'+COL.bad+'"></i>1–49 % Inicial</span><span><i style="background:'+COL.warn+'"></i>50–79 % En avance</span><span><i style="background:'+COL.ok+'"></i>80–99 % Alto</span><span><i style="background:'+COL.meta+'"></i>100 % Meta cumplida</span>';
+  $('mapLeg').innerHTML='<span><i style="background:#e3e9ef"></i>Sin programación</span><span><i style="background:'+COL.pend+'"></i>0 % Por iniciar</span><span><i style="background:'+COL.bad+'"></i>1–49 % Inicial</span><span><i style="background:'+COL.warn+'"></i>50–79 % En avance</span><span><i style="background:'+COL.ok+'"></i>80–99 % Alto</span><span><i style="background:'+COL.meta+'"></i>100 % Meta cumplida</span>';
 }
 function detalle(){
   var a=$('dAct').value,p=$('dProf').value,m=norm($('dMun').value),pen=$('dPen').checked;
