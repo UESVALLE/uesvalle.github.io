@@ -7,7 +7,7 @@
 <title>Seguimiento Actividades PAER · Agua para consumo humano y saneamiento básico</title>
 <style>
 :root{--ink:#17324d;--ink2:#4b6075;--ink3:#7d8e9e;--navy:#1f4e79;--blue:#2e6f9e;--amber:#e0a33a;--dig:#1f4e79;--evid:#8fb8db;--track:#e3e9ef;--page:#eef3f7;--line:#d5dfe8;--line2:#e8eef3;
---meta:#2f7fc1;--metabg:#dcebf8;--ok:#2e8a6e;--okbg:#dff1ea;--warn:#c08a1e;--warnbg:#fdf0d5;--bad:#b9473f;--badbg:#f7dedb;--red:#b9473f;
+--meta:#1f7a45;--metabg:#1f7a45;--ok:#8cc63f;--okbg:#d6ee8f;--warn:#e0b030;--warnbg:#fbeab0;--bad:#e08a4a;--badbg:#fadcc4;--pend:#b8c2cc;--pendbg:#e3e8ed;--red:#b9473f;
 --f:"Segoe UI","Fira Sans",Arial,sans-serif;--shadow:0 2px 0 rgba(31,78,121,.04),0 8px 24px rgba(31,78,121,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}html,body{margin:0}
 body{background:var(--page);color:var(--ink);font:400 15px/1.5 var(--f)}
@@ -28,7 +28,7 @@ button,select,input{font:inherit;color:inherit}
 .kpi .n{font-size:26px;font-weight:700;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi p{font-size:13px;color:var(--ink2);margin-top:2px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:3px}
-.dot.meta{background:var(--meta)}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.dot.meta{background:var(--meta)}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.pend{background:var(--pend)}
 .module{position:relative;background:#fff;border:1px solid var(--line);border-top:5px solid #33414d;border-radius:14px;margin:16px 28px;box-shadow:var(--shadow)}
 .mh{padding:18px 24px 4px;padding-right:70px}.mh h2{font-size:24px;color:var(--navy);margin:4px 0 4px}
 .mh .res{color:var(--ink2);font-size:14px}
@@ -56,7 +56,7 @@ select,input[type=text],input[type=password]{border:1px solid var(--line);border
 .track i{display:block;height:100%}
 .chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center;border-radius:99px;padding:2px 9px;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
 .chip:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.9}
-.chip.meta{background:var(--metabg);color:#1b5a8f}.chip.ok{background:var(--okbg);color:#1d6b52}.chip.warn{background:var(--warnbg);color:#8a5d06}.chip.bad{background:var(--badbg);color:#8e2f28}
+.chip.meta{background:var(--metabg);color:#fff}.chip.meta span{color:#fff}.chip.ok{background:var(--okbg);color:#3d5a06}.chip.warn{background:var(--warnbg);color:#7a5404}.chip.bad{background:var(--badbg);color:#93450f}.chip.pend{background:var(--pendbg);color:#5d6b78}
 .chip span{color:var(--ink)}
 .chip.na{background:var(--line2);color:var(--ink3);font-weight:600;font-size:12px}.chip.na:before{display:none}.chip.na span{color:var(--ink2)}
 .bars .tot{font-weight:700;color:var(--ink)}.bars .sepr{grid-column:1/-1;border-top:2px solid var(--line);height:0;margin:2px 0}
@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.fa{font-weig
 .mx th.mun,.mx td.mun{text-align:left;position:sticky;left:0;background:#fff;z-index:1;white-space:nowrap;padding-left:6px}.mx th.mun{z-index:2}
 .mx tr.tot td{border-top:2px solid var(--line);font-weight:700}
 .mc{display:block;min-width:48px;border-radius:6px;padding:4px 3px;font-variant-numeric:tabular-nums;font-weight:600}
-.mc.meta{background:var(--metabg);color:#1b5a8f}.mc.ok{background:var(--okbg);color:#1d6b52}.mc.warn{background:var(--warnbg);color:#8a5d06}.mc.bad{background:var(--badbg);color:#8e2f28}.mc.na{background:var(--line2);color:var(--ink3);font-weight:400}
+.mc.meta{background:var(--metabg);color:#fff}.mc.ok{background:var(--okbg);color:#3d5a06}.mc.warn{background:var(--warnbg);color:#7a5404}.mc.bad{background:var(--badbg);color:#93450f}.mc.pend{background:var(--pendbg);color:#5d6b78}.mc.na{background:#fff;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink3);font-weight:400}
 .foot{padding:8px 28px;color:var(--ink3);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .foot button{background:none;border:0;color:var(--blue);cursor:pointer;text-decoration:underline}
 #gate{position:fixed;inset:0;background:linear-gradient(160deg,#eaf2fa,#dbeafb);display:flex;align-items:center;justify-content:center;z-index:50}
@@ -128,7 +128,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.fa{font-weig
 .co .on{font-size:14px;color:var(--ink);line-height:1.3}.co small{display:block;color:var(--ink3);font-size:12px;margin-top:1px}
 .sl{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .ac{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;border:1px solid transparent}
-.ac.si{background:var(--okbg);color:#1d6b52}.ac.rv{background:var(--warnbg);color:#8a5d06}.ac.no{background:#fff;border-color:var(--line);color:var(--ink3);font-weight:500}.ac.ft{background:var(--metabg);color:#1b5a8f}
+.ac.si{background:#dff1ea;color:#1d6b52}.ac.rv{background:#fdf0d5;color:#8a5d06}.ac.no{background:#fff;border-color:var(--line);color:var(--ink3);font-weight:500}.ac.ft{background:#dcebf8;color:#1b5a8f}
 a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 #cen{max-height:620px}
 .xl{align-self:flex-end;border:1px solid #1d6b52;background:#1d6b52;color:#fff;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer}.xl:hover{background:#17573f}
@@ -247,7 +247,7 @@ var NOMBRE={'7.1':'Visita Diagnóstico Acueducto Urbano','7.2':'Visita Diagnóst
 // Instrumento de registro de cada actividad (fuente: 01_ACTIVIDADES\Actividades_PAER_2026 Formatos y entregables.xlsx)
 var FORMATO={'7.1':'F-AS-AC-46 Diagnóstico de afectaciones en sistemas de suministro de agua · acta física','7.2':'F-AS-AC-46 Diagnóstico de afectaciones en sistemas de suministro de agua · acta física','7.3':'F-AS-AC-48 Análisis in situ de características fisicoquímicas y organolépticas · acta física','7.4':'Informe por municipio (lo elabora el ingeniero que visita)','7.5':'APP-SISA · aplicación digital','7.6':'F-AS-AC-47 Informe de acompañamiento técnico · acta física','7.7':'F-AS-SB-23 Acta de diagnóstico · acta física','7.8':'F-AS-SB-23 Acta de diagnóstico · acta física','7.9':'F-EI-EIS-45 Diagnóstico de afectaciones sanitarias en establecimientos · aplicación digital','7.10':'F-AS-SB-23 Acta de diagnóstico · acta física','7.11':'F-AS-SB-22 Identificación de afectaciones y diagnóstico sanitario – entorno vivienda · aplicación digital'};
 function nombreAct(c){return NOMBRE[c]||((ACT[c]||{}).unidad)||''}
-var ESC=[{min:1,c:'meta',t:'Meta cumplida'},{min:.9,c:'ok',t:'Alto'},{min:.7,c:'warn',t:'Medio'},{min:0,c:'bad',t:'Bajo'}];
+var ESC=[{min:1,c:'meta',t:'Meta cumplida',r:'100 % o más'},{min:.8,c:'ok',t:'Alto',r:'80–99 %'},{min:.5,c:'warn',t:'En avance',r:'50–79 %'},{min:1e-6,c:'bad',t:'Inicial',r:'1–49 %'},{min:0,c:'pend',t:'Por iniciar',r:'0 %'}];
 function nivel(x){for(var i=0;i<ESC.length;i++)if(x>=ESC[i].min-1e-9)return ESC[i];return ESC[ESC.length-1]}
 function nm(s){return s==='JURISDICCION'?'Jurisdicción (sin municipio)':s}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -290,8 +290,8 @@ function filas(L,label,tit,m){
       '<div class="track" title="Digitadas '+a.dig+' · Sin digitar (acta recibida) '+a.evid+' · Programadas '+a.prog+'"><i style="width:'+(100*a.dig/t)+'%;background:var(--dig)"></i><i style="width:'+(100*a.evid/t)+'%;background:var(--evid)"></i></div>'+
       '<div>'+chip(a.av,a.prog)+'</div>'}).join('');
 }
-function conteo(L){var c={meta:0,ok:0,warn:0,bad:0};L.forEach(function(a){c[nivel(a.av).c]++});return c}
-var LEY='<span class="lgb"><i style="background:var(--dig)"></i>Digitada</span><span class="lgb"><i style="background:var(--evid)"></i>Sin digitar</span><span class="lgb"><i style="background:var(--track)"></i>Faltan</span><span class="sep"></span><span><i class="c" style="background:var(--meta)"></i>100 % Meta cumplida</span><span><i class="c" style="background:var(--ok)"></i>90–99 % Alto</span><span><i class="c" style="background:var(--warn)"></i>70–89 % Medio</span><span><i class="c" style="background:var(--bad)"></i>&lt; 70 % Bajo</span>';
+function conteo(L){var c={meta:0,ok:0,warn:0,bad:0,pend:0};L.forEach(function(a){c[nivel(a.av).c]++});return c}
+var LEY='<span class="lgb"><i style="background:var(--dig)"></i>Digitada</span><span class="lgb"><i style="background:var(--evid)"></i>Sin digitar</span><span class="lgb"><i style="background:var(--track)"></i>Faltan</span><span class="sep"></span><span><i class="c" style="background:var(--meta)"></i>100 % Meta cumplida</span><span><i class="c" style="background:var(--ok)"></i>80–99 % Alto</span><span><i class="c" style="background:var(--warn)"></i>50–79 % En avance</span><span><i class="c" style="background:var(--bad)"></i>1–49 % Inicial</span><span><i class="c" style="background:var(--pend)"></i>0 % Por iniciar</span>';
 
 function pintar(){
   var T=D.total,ev=T.evid,dg=T.dig,pr=T.prog;
@@ -350,7 +350,7 @@ function initMatriz(){
   $('xAro').onchange=matriz;$('xOrd').onchange=matriz;$('xXls').onclick=exportarMatriz;
   function medida(m){MX.m=m;$('xOfi').setAttribute('aria-pressed',m==='o');$('xPre').setAttribute('aria-pressed',m==='p');matriz()}
   $('xOfi').onclick=function(){medida('o')};$('xPre').onclick=function(){medida('p')};
-  $('leg7').innerHTML=ESC.map(function(e,i){return '<span><i class="mc '+e.c+'" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>'+e.t+' ('+(i?'≥ '+Math.round(100*e.min)+' %':'100 % o más')+')</span>'}).join('').replace('(≥ 0 %)','(< 70 %)')+'<span><i class="mc na" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>Sin programación en el municipio</span><span><i class="mc meta" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0;outline:1px dashed #1b5a8f;outline-offset:-1px"></i>Ejecutada sin programación en el censo</span>';
+  $('leg7').innerHTML=ESC.map(function(e,i){return '<span><i class="mc '+e.c+'" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>'+e.t+' ('+e.r+')</span>'}).join('')+'<span><i class="mc na" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0"></i>Sin programación en el municipio</span><span><i class="mc meta" style="display:inline-block;min-width:0;width:14px;height:12px;padding:0;outline:1.5px dashed #fff;outline-offset:-4px"></i>Ejecutada sin programación en el censo</span>';
   matriz();
 }
 function datosMatriz(){
@@ -373,7 +373,7 @@ function matriz(){
   function celda(c,mun,a){
     if(!c||!c.p){var hx=c?hh(c):0;
       // D-28: se reporta la ejecución aunque el municipio no tenga programación en el censo
-      if(hx)return '<span class="mc meta" style="outline:1px dashed #1b5a8f;outline-offset:-1px" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Sin programación en el censo · Sin digitar '+c.e+' · Digitadas '+c.d)+'">'+hx+'/0</span>';
+      if(hx)return '<span class="mc meta" style="outline:1.5px dashed #fff;outline-offset:-4px" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Sin programación en el censo · Sin digitar '+c.e+' · Digitadas '+c.d)+'">'+hx+'/0</span>';
       return '<span class="mc na"'+(c&&(c.e||c.d)?' data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b><br>Sin programación · Sin digitar '+c.e+' · Digitadas '+c.d)+'"':'')+'>–</span>'}
     var h=hh(c),n=nivel(h/c.p);
     return '<span class="mc '+n.c+'" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Programadas '+c.p+' · Sin digitar '+c.e+' · Digitadas '+c.d+' · Faltan '+Math.max(0,c.p-c.e-c.d))+'">'+h+'/'+c.p+'</span>'}
@@ -537,7 +537,7 @@ function m2(){
   var L=agrupar(rows,function(r){return r.pid});
   var nomP=function(a){return PROF[a.k].nombre};if(ordenSel('m2')==='lab-'){ordenar(L,'nom',nomP);L.reverse()}else ordenar(L,ordenSel('m2'),nomP);
   var c=conteo(L);
-  $('r2').textContent=L.length+' profesionales'+(aro?' en '+aro:'')+' · '+c.meta+' con meta cumplida, '+c.ok+' en verde, '+c.warn+' en amarillo, '+c.bad+' en rojo.';
+  $('r2').textContent=L.length+' profesionales'+(aro?' en '+aro:'')+' · '+c.meta+' con meta cumplida, '+c.ok+' en alto, '+c.warn+' en avance, '+c.bad+' en nivel inicial, '+c.pend+' por iniciar.';
   $('bProf').innerHTML=filas(L,function(a){return '<div class="lb" title="'+esc(PROF[a.k].aro)+'"><b>'+esc(PROF[a.k].nombre)+'</b></div>'},'Profesional','m2');
 }
 function initToggles(){
@@ -565,12 +565,12 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function tablaMun(){
   var L=municipios().sort(function(a,b){return a.av-b.av||b.prog-a.prog});
   ordT(L,'tMun',{nombre:function(m){return m.nombre},prog:function(m){return m.prog},ej:function(m){return m.evid+m.dig},dig:function(m){return m.dig},av:function(m){return m.prog?m.av:-1}});
-  var c=conteo(L);$('r3').textContent=L.length+' municipios · '+c.meta+' con meta cumplida, '+c.ok+' en verde, '+c.warn+' en amarillo, '+c.bad+' en rojo.';
+  var c=conteo(L);$('r3').textContent=L.length+' municipios · '+c.meta+' con meta cumplida, '+c.ok+' en alto, '+c.warn+' en avance, '+c.bad+' en nivel inicial, '+c.pend+' por iniciar.';
   var h='<tr>'+th('tMun','nombre','Municipio')+th('tMun','prog','Prog.','num')+th('tMun','ej','Ejec.','num')+th('tMun','dig','Digit.','num')+th('tMun','av','Cumplimiento')+'</tr>';
   L.forEach(function(m){h+='<tr><td>'+esc(m.nombre)+'</td><td class="num">'+m.prog+'</td><td class="num">'+(m.evid+m.dig)+'</td><td class="num">'+m.dig+'</td><td>'+chip(m.av)+'</td></tr>'});
   $('tMun').innerHTML=h;
 }
-var COL={meta:'#5b9fd6',ok:'#5aa88a',warn:'#e0b44a',bad:'#d98a52'};
+var COL={meta:'#1f7a45',ok:'#9fcf4a',warn:'#e8c04a',bad:'#eba070',pend:'#c9d3dc'};
 function color(m){if(!m||!m.prog)return'#e3e9ef';if(!(m.evid+m.dig))return'#c9d3dc';return COL[nivel(m.av).c]}
 var GEO=null;
 async function mapa(){
@@ -596,7 +596,7 @@ async function mapa(){
     paths+='<path d="'+d(f.geometry)+'" fill="'+color(m)+'"><title>'+esc(t)+'</title></path>';
     var c=centro(f.geometry);labels+='<text x="'+c[0].toFixed(1)+'" y="'+c[1].toFixed(1)+'" text-anchor="middle" dominant-baseline="middle">'+esc(f.properties.nombre)+'</text>'});
   svg.innerHTML=paths+labels;
-  $('mapLeg').innerHTML='<span><i style="background:#e3e9ef"></i>Sin programación</span><span><i style="background:#c9d3dc"></i>Sin avance</span><span><i style="background:'+COL.bad+'"></i>&lt; 70 % Bajo</span><span><i style="background:'+COL.warn+'"></i>70–89 % Medio</span><span><i style="background:'+COL.ok+'"></i>90–99 % Alto</span><span><i style="background:'+COL.meta+'"></i>100 % Meta cumplida</span>';
+  $('mapLeg').innerHTML='<span><i style="background:#e3e9ef"></i>Sin programación</span><span><i style="background:#c9d3dc"></i>0 % Por iniciar</span><span><i style="background:'+COL.bad+'"></i>1–49 % Inicial</span><span><i style="background:'+COL.warn+'"></i>50–79 % En avance</span><span><i style="background:'+COL.ok+'"></i>80–99 % Alto</span><span><i style="background:'+COL.meta+'"></i>100 % Meta cumplida</span>';
 }
 function detalle(){
   var a=$('dAct').value,p=$('dProf').value,m=norm($('dMun').value),pen=$('dPen').checked;
