@@ -137,6 +137,24 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 @media(max-width:760px){.co{grid-template-columns:1fr;gap:6px}.sl{justify-content:flex-start}.ac{font-size:12.5px;padding:3px 8px}}
 @media print{#cen{max-height:none}}
 @media print{#gate,.noprint,.tg,.modbar{display:none!important}body{background:#fff}.module{box-shadow:none;break-inside:avoid}}
+
+.rv711-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;border-bottom:1px solid #dce5ec}
+.rv711-tab{background:#f2f6f9;color:#233b50;border:1px solid transparent;border-radius:8px 8px 0 0;padding:8px 12px;font:inherit;cursor:pointer}
+.rv711-tab[aria-selected="true"]{font-weight:700;background:#e5edf4;border-color:#c6d7e4}
+.rv711-tab:focus-visible{outline:2px solid #336b87;outline-offset:2px}
+#m6 [hidden]{display:none!important}
+.rv711-legend,.rv711-note{font-size:13px;color:#43586a;margin:10px 0;line-height:1.55}
+.rv711-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.rv711-tools label{font-size:13px;font-weight:600}
+.rv711-tools select,.rv711-tools input{max-width:100%;margin-left:5px;border:1px solid #bdccd8;padding:5px 7px;border-radius:5px;background:#fff;color:#233b50}
+.rv711-chart{padding:8px 0 6px;display:grid;gap:8px}
+.rv711-bar{display:grid;grid-template-columns:minmax(85px,1fr) 3fr 3.3rem;gap:10px;align-items:center;font-size:12px}
+.rv711-track{height:11px;border-radius:6px;background:#eaf0f5;overflow:hidden}
+.rv711-track i{display:block;height:100%;background:#9a5129;border-radius:6px}
+.rv711-bar b{text-align:right;font-variant-numeric:tabular-nums}
+#rv711table{min-width:660px}
+#rv711table th,#rv711table td{white-space:nowrap}
+#rv711table tfoot{font-weight:700;background:#eef3f8}
 </style>
 </head>
 <body>
@@ -230,8 +248,28 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 
   <section class="module" id="m6"><div class="mh"><h2>Viviendas 7.11</h2><p class="res" id="r6"></p></div>
     <div class="mb">
+
+      <div id="rv711tabs" class="rv711-tabs noprint" role="tablist" aria-label="Viviendas 7.11">
+        <button id="rv711overview" type="button" class="rv711-tab" role="tab" aria-selected="true" aria-controls="rv711overviewpanel">Avance</button>
+        <button id="rv711tab" type="button" class="rv711-tab" role="tab" aria-selected="false" aria-controls="rv711panel" tabindex="-1">Revisión de actas</button>
+      </div>
+      <div id="rv711overviewpanel" role="tabpanel" aria-labelledby="rv711overview">
       <div class="kpis" id="k6" style="padding:4px 0 14px"></div>
       <div class="scroll" style="max-height:560px"><table id="tViv"></table></div>
+      </div>
+      <div id="rv711panel" role="tabpanel" aria-labelledby="rv711tab" hidden>
+        <p id="rv711source" class="rv711-legend"></p>
+        <div id="rv711kpi" class="kpis" style="padding:4px 0 10px"></div>
+        <div id="rv711body" hidden>
+          <div class="rv711-tools"><strong id="rv711title">Sin verificar por municipio</strong>
+            <label>Ver gráfico <select id="rv711group"><option value="municipios">Por municipio</option><option value="fechas">Por fecha de visita</option></select></label>
+          </div>
+          <div id="rv711chart" class="rv711-chart" role="list" aria-labelledby="rv711title"></div>
+          <div class="rv711-tools"><strong>Detalle por municipio</strong><label>Buscar municipio <input id="rv711query" type="search"></label></div>
+          <div class="scroll" style="max-height:520px"><table id="rv711table" aria-label="Estado de actas por municipio"></table></div>
+          <p class="rv711-note">El estado corresponde a lo registrado en el aplicativo al corte. El archivo no contiene fecha de revisión ni registra gestiones fuera del sistema. La antigüedad se mide desde la fecha de visita en días calendario; 3 y 7 días son referencias de seguimiento, no plazos oficiales. Las actas eliminadas no cuentan como pendientes.</p>
+        </div>
+      </div>
     </div></section>
 
   <div class="foot"><span id="ver"></span><span class="noprint"><button onclick="window.print()">Imprimir o guardar PDF</button> · <button id="salir">Cerrar sesión</button></span></div>
@@ -330,6 +368,7 @@ function pintar(){
   initCenso();
   // Módulo 6
   viviendas();
+  initRevision711();
   // Módulo 7
   initMatriz();
 }
@@ -394,6 +433,76 @@ function exportarMatriz(){
   descargar(xlsx([{n:'Municipio x actividad',r:fil,w:w,pct:[fil[0].length-1]}]),'PAER_municipio_actividad_'+(ofi?'oficial':'preliminar')+'_corte_'+String(D.meta.corte).replace(/[^0-9A-Za-z-]+/g,'_')+'.xlsx');
 }
 // ---- Viviendas 7.11 (solo conteos; sin datos personales) ----
+
+function initRevision711(){
+  var tabs=$('rv711tabs'), a=$('rv711overview'), b=$('rv711tab');
+  function mostrar(revision,foco){
+    a.setAttribute('aria-selected',String(!revision)); b.setAttribute('aria-selected',String(revision));
+    a.tabIndex=revision?-1:0; b.tabIndex=revision?0:-1;
+    $('rv711overviewpanel').hidden=revision; $('rv711panel').hidden=!revision;
+    if(foco)(revision?b:a).focus();
+  }
+  if(!tabs.dataset.init){
+    tabs.dataset.init='1';
+    a.onclick=function(){mostrar(false,false)}; b.onclick=function(){mostrar(true,false)};
+    tabs.onkeydown=function(e){
+      if(['ArrowLeft','ArrowRight','Home','End'].indexOf(e.key)<0)return;
+      e.preventDefault();
+      mostrar(e.key==='End'||(e.key!=='Home'&&e.target===a),true);
+    };
+  }
+  var R=(D.viviendas_711||{}).revision, source=$('rv711source'), kpi=$('rv711kpi'), body=$('rv711body');
+  if(!R||!R.totales||!Array.isArray(R.municipios)||!Array.isArray(R.fechas)){
+    source.textContent='Este corte no incluye el estado de revisión del aplicativo misional.';
+    kpi.innerHTML=''; body.hidden=true; return;
+  }
+  function n(x){return Number(x||0)}
+  function fmt(x){return n(x).toLocaleString('es-CO')}
+  function pct711(x,y){return y?(100*x/y).toLocaleString('es-CO',{maximumFractionDigits:1})+' %':'—'}
+  function sku(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+  function card(x,label){return '<div class="kpi"><div class="n">'+x+'</div><p>'+label+'</p></div>'}
+  var T=R.totales, active=n(T.sin_verificar)+n(T.aprobadas);
+  source.textContent='Corte '+R.corte+' · '+fmt(T.total)+' actas únicas 7.11 · Fuente: '+R.fuente+' · '+fmt(R.filas_otra_actividad)+' registros de otras actividades excluidos.';
+  kpi.innerHTML=card(fmt(T.sin_verificar),'Sin verificar ('+pct711(T.sin_verificar,active)+' de las activas con estado conocido)')+
+    card(fmt(T.aprobadas),'Aprobadas por Estadística')+card(fmt(T.eliminadas),'Eliminadas por profesional')+
+    card(fmt(T.sin_verificar_3d),'Sin verificar con 3 días o más');
+  if(n(T.otros))kpi.innerHTML+=card(fmt(T.otros),'Otros estados, por confirmar');
+  function grafico(){
+    var byDate=$('rv711group').value==='fechas', pool=byDate?R.fechas:R.municipios;
+    var L=pool.filter(function(x){return n(x.sin_verificar)>0}).slice();
+    if(!byDate)L.sort(function(x,y){return n(y.sin_verificar)-n(x.sin_verificar)||String(x.municipio).localeCompare(y.municipio,'es')});
+    if(!byDate)L=L.slice(0,10);
+    $('rv711title').textContent=byDate?'Sin verificar por fecha de visita':'10 municipios con más actas sin verificar';
+    var max=Math.max(1,...L.map(function(r){return n(r.sin_verificar)}));
+    $('rv711chart').innerHTML=L.length?L.map(function(r){
+      return '<div class="rv711-bar" role="listitem"><span>'+esc(byDate?r.fecha:r.municipio)+'</span>'+
+        '<span class="rv711-track" aria-hidden="true"><i style="width:'+(100*n(r.sin_verificar)/max).toFixed(2)+'%"></i></span><b>'+fmt(r.sin_verificar)+'</b></div>';
+    }).join(''):'<p class="empty">No hay actas sin verificar en este corte.</p>';
+  }
+  function tabla(){
+    var q=sku($('rv711query').value), more=n(T.otros)>0;
+    var L=R.municipios.filter(function(r){return sku(r.municipio).includes(q)}).slice().sort(function(x,y){
+      return n(y.sin_verificar)-n(x.sin_verificar)||String(x.municipio).localeCompare(y.municipio,'es');
+    });
+    function t(v){return '<td class="num">'+fmt(v)+'</td>'}
+    function fila(r,label,total){
+      return '<tr><th scope="row">'+esc(label)+'</th>'+t(r.total)+t(r.aprobadas)+t(r.sin_verificar)+t(r.eliminadas)+
+        (more?t(r.otros):'')+t(r.sin_verificar_3d)+t(r.sin_verificar_7d)+'<td class="num">'+
+        pct711(n(r.sin_verificar),n(r.sin_verificar)+n(r.aprobadas))+'</td></tr>';
+    }
+    var subtotal={};['total','aprobadas','sin_verificar','eliminadas','otros','sin_verificar_3d','sin_verificar_7d'].forEach(function(k){
+      subtotal[k]=L.reduce(function(sum,r){return sum+n(r[k])},0);
+    });
+    $('rv711table').innerHTML='<caption style="caption-side:bottom;text-align:left">* Sin verificar ÷ (Sin verificar + Aprobadas por Estadística).</caption><thead><tr><th scope="col">Municipio</th><th class="num">Actas</th><th class="num">Aprobadas</th>'+
+      '<th class="num">Sin revisar</th><th class="num">Eliminadas</th>'+(more?'<th class="num">Otros</th>':'')+
+      '<th class="num">Pendientes ≥3 d</th><th class="num">Pendientes ≥7 d</th><th class="num">% sin verificar*</th></tr></thead><tbody>'+
+      (L.length?L.map(function(r){return fila(r,r.municipio,false)}).join(''):'<tr><td colspan="'+(more?9:8)+'">Sin coincidencias.</td></tr>')+
+      '</tbody><tfoot>'+fila(subtotal,q?'Subtotal filtrado':'Total del corte',true)+'</tfoot>';
+  }
+  $('rv711group').onchange=grafico; $('rv711query').oninput=tabla;
+  body.hidden=false; grafico(); tabla();
+}
+
 function viviendas(){
   var V=D.viviendas_711;
   if(!V){$('k6').innerHTML='<p class="empty">Este corte de datos no trae las encuestas de vivienda 7.11.</p>';$('tViv').innerHTML='';$('r6').textContent='';return}
@@ -402,35 +511,42 @@ function viviendas(){
   // D-32: Programadas (ASIGNACION) is the denominator; Censo stays as reference.
   var programadas=Number(V.programadas_total);
   if(V.programadas_total!=null && Number.isFinite(programadas) && programadas>0){
+    var revision=V.revision, conRevision=!!(revision&&revision.totales&&Array.isArray(revision.municipios));
+    var sinRevisarPorMunicipio=new Map();
+    function llaveRevision(m){return String(m||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim().replace(/\s+/g,' ')}
+    if(conRevision)revision.municipios.forEach(function(m){
+      if(m.sin_verificar!=null && Number.isFinite(Number(m.sin_verificar)))sinRevisarPorMunicipio.set(llaveRevision(m.municipio),Number(m.sin_verificar));
+    });
     var filas711=(V.por_municipio||[]).map(function(m){
       var p=Number(m.programadas),enc=Number(m.encuestas)||0;
       p=m.programadas!=null && Number.isFinite(p) && p>=0?p:null;
       return {nombre:m.mun,prog:p,enc:enc,av:p>0?enc/p:-1,pen:p==null?null:Math.max(0,p-enc),
-        vis:m.a_visitar,ave:m.averiada,hab:m.habitable};
+        vis:m.a_visitar,ave:m.averiada,hab:m.habitable,sinRev:sinRevisarPorMunicipio.get(llaveRevision(m.mun))};
     });
     var pendientes=V.pendiente_total==null?filas711.reduce(function(a,m){return a+(m.pen||0)},0):V.pendiente_total;
     var ratioTotal=V.encuestas/programadas, pctTotal=(100*ratioTotal).toLocaleString('es-CO',{maximumFractionDigits:1})+' %';
     $('r6').textContent='Encuestas F-AS-SB-22 en SISA'+(V.desde?' del '+V.desde+' al '+V.hasta:'')+
-      ' · El cumplimiento se mide contra Programadas; el censo es solo una referencia.';
+      ' · El cumplimiento se mide contra Programadas; el censo es solo una referencia.'+
+      (conRevision?' · Sin revisar: estado «Sin verificar» en el aplicativo misional al '+revision.corte+'.':'');
     $('k6').innerHTML=k(f(V.encuestas),'Encuestas digitadas')+
       k('<i class="dot '+nivel(ratioTotal).c+'"></i>'+pctTotal,'de '+f(programadas)+' viviendas programadas')+
       k(f(pendientes),'Viviendas por encuestar según la programación municipal')+
       k(f(V.averiada),'Averiadas · '+f(V.habitable)+' habitables');
     ordT(filas711,'tViv',{nombre:function(m){return m.nombre},prog:function(m){return m.prog==null?-1:m.prog},
-      enc:function(m){return m.enc},av:function(m){return m.av},pen:function(m){return m.pen==null?-1:m.pen},
+      enc:function(m){return m.enc},sr:function(m){return m.sinRev==null?-1:m.sinRev},av:function(m){return m.av},pen:function(m){return m.pen==null?-1:m.pen},
       vis:function(m){return m.vis==null?-1:m.vis},ave:function(m){return m.ave}});
     var tabla='<thead><tr>'+th('tViv','nombre','Municipio')+th('tViv','prog','Programadas','num')+
-      th('tViv','enc','Encuestas','num')+th('tViv','av','Encuestas / programadas')+th('tViv','pen','Pendiente','num')+
+      th('tViv','enc','Encuestas','num')+(conRevision?th('tViv','sr','Sin revisar','num'):'')+th('tViv','av','Encuestas / programadas')+th('tViv','pen','Pendiente','num')+
       th('tViv','vis','Censo','num xs')+th('tViv','ave','Averiadas','num xs')+
       '<th class="num xs">Habitables</th></tr></thead><tbody>';
     function celda711(n,cl){return '<td class="num'+(cl?' '+cl:'')+'">'+(n==null?'—':f(n))+'</td>'}
     filas711.forEach(function(m){
-      tabla+='<tr><td>'+esc(m.nombre)+'</td>'+celda711(m.prog)+celda711(m.enc)+
+      tabla+='<tr><td>'+esc(m.nombre)+'</td>'+celda711(m.prog)+celda711(m.enc)+(conRevision?celda711(m.sinRev):'')+
         '<td>'+((m.prog||0)>0?chip(m.av):'<span class="chip na"><span>Sin programación</span></span>')+'</td>'+
         celda711(m.pen)+celda711(m.vis,'xs')+celda711(m.ave,'xs')+celda711(m.hab,'xs')+'</tr>';
     });
     $('tViv').innerHTML=tabla+'</tbody><tfoot><tr><th scope="row">Total</th>'+celda711(programadas)+
-      celda711(V.encuestas)+'<td><span class="chip '+nivel(ratioTotal).c+'"><span>'+pctTotal+'</span></span></td>'+celda711(pendientes)+
+      celda711(V.encuestas)+(conRevision?celda711(filas711.reduce(function(t,m){return t+(m.sinRev||0)},0)):'')+'<td><span class="chip '+nivel(ratioTotal).c+'"><span>'+pctTotal+'</span></span></td>'+celda711(pendientes)+
       celda711(V.a_visitar,'xs')+celda711(V.averiada,'xs')+celda711(V.habitable,'xs')+'</tr></tfoot>';
     return;
   }
