@@ -100,6 +100,8 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
   table{font-size:12.5px}th{font-size:10px;padding:6px 4px}td{padding:6px 4px}.xs{display:none}
 }
 @media print{#gate,.noprint,.tg,.filtros{display:none!important}body{background:#fff}.module{box-shadow:none;break-inside:avoid}.scroll{max-height:none}}
+@media(min-width:1001px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ord911{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:inherit;cursor:pointer}.ord911:focus-visible{outline:2px solid #285a7a;outline-offset:2px}#tAju{min-width:980px}#tAju td:nth-child(5),#tAju td:nth-child(6),#tAju td:nth-child(7){min-width:10rem;white-space:normal}
 </style>
 </head>
 <body>
@@ -131,23 +133,30 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
     <label>Área operativa<select id="fAro"></select></label>
     <label>Municipio<select id="fMun"></select></label>
     <label>Encuestador<select id="fEnc"></select></label>
-    <label>Estado<select id="fEst"></select></label>
     <label>Tipo de hallazgo<select id="fTipo"></select></label>
     <button type="button" class="lnk" id="limpiar">Quitar filtros</button>
   </div></div>
 
   <section class="kpis" id="kpis" aria-label="Cifras principales"></section>
 
-  <section class="module" id="m1"><div class="mh"><h2>Cómo leer este tablero</h2><p class="res">Cada encuesta queda en un solo estado: el más grave de sus hallazgos.</p></div>
-    <div class="mb"><div class="est" id="estados"></div>
+  <section class="module" id="m1"><div class="mh"><h2>Cómo leer los hallazgos</h2><p class="res">La tabla reúne todos los casos con hallazgos, incluidos los que antes se mostraban por separado.</p></div>
+    <div class="mb"><p class="nota">Un documento faltante o inválido no se muestra como hallazgo ni descuenta una encuesta. La columna <b>Cuenta para avance</b> conserva el criterio de Calidad. Las visitas no efectivas documentadas no se suman como encuestas.</p>
     <p class="nota">Las señales son indicios para verificar, no prueba de que la encuesta sea falsa. Los problemas del formulario o de la aplicación (por ejemplo, el año de construcción) no se cargan al encuestador: están en «Ajustes a la aplicación SISA».</p></div></section>
+
+  <section class="module" id="m6"><div class="mh"><h2>Hallazgos</h2><p class="res" id="r6"></p></div>
+    <div class="mb">
+      <div class="toolbar noprint" style="margin-bottom:8px"><button type="button" class="xl" id="aXls" title="Descarga todos los registros de la tabla según los filtros">Descargar hallazgos en Excel</button></div>
+      <div class="scroll"><table id="tAju"></table></div>
+      <p id="notaExclusion" class="nota"></p>
+      <p class="nota">Para ubicar la encuesta: abra el cuadro SISA del corte y vaya a la fila indicada. El Excel de auditoría (Drive, uso interno) trae los datos de contacto.</p>
+    </div></section>
 
   <section class="module" id="m2"><div class="mh"><h2>Mapa de encuestas</h2><p class="res" id="r2"></p></div>
     <div class="mb">
       <div class="mapgrid">
       <div class="panel noprint" id="panel">
         <h3>Mapa base (ArcGIS)</h3><div id="pBase"></div>
-        <h3>Encuestas por estado</h3><div id="pEst"></div>
+        <h3>Encuestas con o sin hallazgos</h3><div id="pEst"></div>
         <h3>Capas territoriales (ArcGIS UESVALLE)</h3>
         <label><input type="checkbox" id="tMun" checked><span class="dotc" style="background:#c4b5fd;border-radius:3px"></span>Municipios</label>
         <label class="sub"><input type="checkbox" id="tMunLab" checked>Etiquetas de municipios</label>
@@ -166,13 +175,12 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
         <h3>Tamaño de los puntos</h3><input type="range" id="lTam" min="0.6" max="2" step="0.1" value="1" aria-label="Tamaño de los puntos">
         <button type="button" class="lnk" id="lAjus" style="padding:8px 0 0">Ajustar a los puntos</button>
       </div>
-      <div><div id="mapa" role="region" aria-label="Mapa de encuestas por estado"></div></div></div>
+      <div><div id="mapa" role="region" aria-label="Mapa de encuestas con o sin hallazgos"></div></div></div>
       <p class="nota">Use la rueda del mouse dentro del mapa para acercar o alejar. Toque un punto para ver la fila del Excel de SISA, el encuestador y qué hacer. Las etiquetas de veredas aparecen desde el nivel de zoom 12.</p>
     </div></section>
 
-  <section class="module" id="m3"><div class="mh"><h2>Riesgo por encuestador</h2><p class="res" id="r3"></p></div>
+  <section class="module" id="m3"><div class="mh"><h2>Hallazgos por encuestador</h2><p class="res" id="r3"></p></div>
     <div class="mb">
-      <div class="legend"><span><span class="chip ALTO">Alto</span> 30 % o más de sus encuestas no conformes o por verificar, o 10 o más no conformes</span><span><span class="chip MEDIO">Medio</span> 10 % o más, o 40 % o más con observación</span><span><span class="chip BAJO">Bajo</span> el resto</span></div>
       <div class="scroll"><table id="tEnc"></table></div>
       <p class="nota">Toque un encuestador para filtrar todo el tablero con sus encuestas.</p>
     </div></section>
@@ -180,17 +188,10 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
   <section class="module" id="m4"><div class="mh"><h2>Por municipio</h2><p class="res" id="r4"></p></div>
     <div class="mb"><div class="scroll"><table id="tMun"></table></div></div></section>
 
-  <section class="module" id="m5"><div class="mh"><h2>Tipos de hallazgo</h2><p class="res">Qué significa cada hallazgo y qué hacer. Una encuesta puede tener varios.</p></div>
+  <section class="module" id="m5"><div class="mh"><h2>Tipos de hallazgo</h2><p class="res">Qué revisar según el tipo de hallazgo. Una encuesta puede aparecer en varios tipos; los conteos no se suman.</p></div>
     <div class="mb"><div class="scroll"><table id="tTip"></table></div></div></section>
 
-  <section class="module" id="m6"><div class="mh"><h2>Lista de ajustes</h2><p class="res" id="r6"></p></div>
-    <div class="mb">
-      <div class="toolbar noprint" style="margin-bottom:8px"><label class="chk"><input type="checkbox" id="aObs"> Incluir «con observación»</label><button type="button" class="xl" id="aXls" title="Descarga en Excel lo que muestran los filtros">Exportar a Excel</button></div>
-      <div class="scroll"><table id="tAju"></table></div>
-      <p class="nota">Para ubicar la encuesta: abra el cuadro SISA del corte y vaya a la fila indicada. El Excel de auditoría (Drive, uso interno) trae los datos de contacto.</p>
-    </div></section>
-
-  <section class="module" id="m7"><div class="mh"><h2>Seguimiento por corte</h2><p class="res">Cómo cambian los estados en cada descarga de SISA hasta el cierre del contrato.</p></div>
+  <section class="module" id="m7"><div class="mh"><h2>Seguimiento por corte</h2><p class="res">Comparación de los cortes completos de SISA, sin aplicar los filtros de arriba. Los hallazgos con el criterio actual y la validación documental se muestran solo para el corte activo.</p></div>
     <div class="mb"><div class="scroll"><table id="tCor"></table></div></div></section>
 
   <section class="module" id="m8"><div class="mh"><h2>Ajustes a la aplicación SISA</h2><p class="res">Problemas del formulario o de la aplicación: se piden a SISA, no al encuestador.</p></div>
@@ -206,8 +207,8 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f5f8fb}
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var D=null,R=[],MAP=null,CAPA=null,LIM=null,GEO=null,LIMITE='2026-12-21',FEST=['2026-12-08','2026-12-25'];
-var EST=['No conforme','Por verificar','Con observación','Conforme'];
-var COLE=['#b9473f','#d07a1c','#c9a227','#2e8a6e'];
+var EST=['Con hallazgos','Sin hallazgos'];
+var COLE=['#b56524','#2e8a6e'];
 var TIPO={};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return Number(n||0).toLocaleString('es-CO')}
@@ -238,21 +239,24 @@ $('salir').addEventListener('click',async function(){await fetch('/api/calidad71
 
 function iniciar(){
   TIPO={};D.tipos.forEach(function(t){TIPO[t.cod]=t});
-  R=D.e.map(function(a){return{lat:a[0],lon:a[1],mun:D.mun[a[2]],aro:D.aro[a[3]],f:a[4],enc:a[5],e:a[6],t:a[7]?a[7].split(','):[],fila:a[8],barrio:a[9],viv:a[10],suelo:a[11]}});
+  var ov=D.revision_documentada, por=(ov&&ov.corte===D.meta.corte&&ov.fuente===D.meta.fuente&&ov.por_fila)||{};
+  var sd=D.senales_revision, ss=sd&&sd.corte===D.meta.corte&&sd.fuente===D.meta.fuente?sd:null;
+  R=D.e.map(function(a){var t=a[7]?a[7].split(',').filter(function(x){return x!=='DOC'}):[], entry=por[a[8]], m=D.mun[a[2]];
+    var v=(entry&&entry.mun===m&&entry.fecha===a[4]&&MOT[entry.motivo]&&a[6]===0&&t.indexOf('VAC')>-1&&t.indexOf('DUP')<0)?entry.motivo:'';
+    if(v)t=t.map(function(x){return x==='VAC'?'VNE':x});
+    return{lat:a[0],lon:a[1],mun:m,aro:D.aro[a[3]],f:a[4],enc:a[5],e:a[6],t:t,vne:v,senales:ss&&Array.isArray(ss.por_fila[a[8]])?ss.por_fila[a[8]].filter(function(c){return c!=='A1_DOC_NO_VALIDO'&&c!=='A2_DOC_REVISAR'}).map(function(c){return ss.etiquetas[c]}).filter(Boolean):[],fila:a[8],barrio:a[9],viv:a[10],suelo:a[11]}});
   $('corte').textContent=D.meta.corte;
   var h=hoy();$('dias').textContent=h>LIMITE?0:habiles(h,LIMITE);
   $('ver').textContent='Generado '+String(D.meta.generado).replace('T',' ')+' · '+D.meta.fuente+' · '+D.meta.formato;
-  $('estados').innerHTML=D.estados.map(function(s){var q=D.tipos.filter(function(t){return t.estado===s.nombre}).map(function(t){return t.nombre}).join(', ');
-    return '<div class="ec e'+s.cod+'"><h3><span class="chip e'+s.cod+'" style="padding:0;background:none"></span>'+EST[s.cod]+'</h3><p>'+(q?esc(q)+'.':'Sin hallazgos que corregir.')+(s.cuenta?' Cuenta en el avance.':' <b>No cuenta en el avance.</b>')+'</p><p class="ac">Qué hacer: '+esc(s.accion)+'</p></div>'}).join('');
   $('fAro').innerHTML='<option value="">Todas</option>'+D.aro.map(function(a){return '<option>'+esc(a)+'</option>'}).join('');
-  $('fEst').innerHTML='<option value="">Todos</option>'+EST.map(function(e,i){return '<option value="'+i+'">'+e+'</option>'}).join('')+'<option value="x">Con algún hallazgo</option>';
-  $('fTipo').innerHTML='<option value="">Todos</option>'+D.tipos.map(function(t){return '<option value="'+t.cod+'">'+esc(t.nombre)+'</option>'}).join('');
+  var ts=[...new Set(R.flatMap(function(r){return r.t}))].sort(function(a,b){return etiqueta(a).localeCompare(etiqueta(b),'es')});
+  $('fTipo').innerHTML='<option value="">Todos</option>'+ts.map(function(t){return '<option value="'+esc(t)+'">'+esc(etiqueta(t))+'</option>'}).join('');
   llenarMun();llenarEnc();
   ['fAro'].forEach(function(i){$(i).onchange=function(){llenarMun();llenarEnc();pintar()}});
   $('fMun').onchange=function(){llenarEnc();pintar()};
-  ['fEnc','fEst','fTipo'].forEach(function(i){$(i).onchange=pintar});
-  $('limpiar').onclick=function(){['fAro','fMun','fEnc','fEst','fTipo'].forEach(function(i){$(i).value=''});llenarMun();llenarEnc();pintar()};
-  $('aObs').onchange=ajustes;$('aXls').onclick=exportar;
+  ['fEnc','fTipo'].forEach(function(i){$(i).onchange=pintar});
+  $('limpiar').onclick=function(){['fAro','fMun','fEnc','fTipo'].forEach(function(i){$(i).value=''});llenarMun();llenarEnc();pintar()};
+  $('aXls').onclick=exportar;
   document.querySelectorAll('.module').forEach(function(m){var b=document.createElement('button');b.type='button';b.className='tg noprint';b.setAttribute('aria-label','Mostrar u ocultar');
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>';
     var f=function(){m.classList.toggle('collapsed');if(m.id==='m2'&&MAP)setTimeout(function(){MAP.invalidateSize()},50)};b.onclick=f;m.querySelector('h2').onclick=f;m.appendChild(b)});
@@ -263,19 +267,18 @@ function llenarMun(){var a=$('fAro').value,p=$('fMun').value,M={};R.forEach(func
   $('fMun').innerHTML='<option value="">Todos</option>'+L.map(function(m){return '<option value="'+esc(m)+'">'+esc(cap(m))+'</option>'}).join('');if(L.indexOf(p)>-1)$('fMun').value=p}
 function llenarEnc(){var a=$('fAro').value,m=$('fMun').value,p=$('fEnc').value,M={};R.forEach(function(r){if((!a||r.aro===a)&&(!m||r.mun===m))M[r.enc]=1});
   var L=Object.keys(M).map(Number).sort(function(x,y){return D.enc[x].nombre.localeCompare(D.enc[y].nombre,'es')});
-  $('fEnc').innerHTML='<option value="">Todos</option>'+L.map(function(i){return '<option value="'+i+'">'+esc(cap(D.enc[i].nombre))+'</option>'}).join('');if(L.indexOf(Number(p))>-1)$('fEnc').value=p}
-function filtradas(sinEst){var a=$('fAro').value,m=$('fMun').value,en=$('fEnc').value,es=$('fEst').value,t=$('fTipo').value;
-  return R.filter(function(r){return(!a||r.aro===a)&&(!m||r.mun===m)&&(en===''||r.enc===Number(en))&&(sinEst||es===''||(es==='x'?r.e<3:r.e===Number(es)))&&(!t||r.t.indexOf(t)>-1)})}
-function cuenta(L){var c=[0,0,0,0];L.forEach(function(r){c[r.e]++});return c}
-
+  $('fEnc').innerHTML='<option value="">Todos</option>'+L.map(function(i){return '<option value="'+i+'">'+esc(cap(D.enc[i].nombre))+'</option>'}).join('');if(p!==''&&L.indexOf(Number(p))>-1)$('fEnc').value=p}
+function filtradas(){var a=$('fAro').value,m=$('fMun').value,en=$('fEnc').value,t=$('fTipo').value;
+  return R.filter(function(r){return(!a||r.aro===a)&&(!m||r.mun===m)&&(en===''||r.enc===Number(en))&&(!t||r.t.indexOf(t)>-1)})}
 function pintar(){kpis();mapa();encuestadores();municipios();tipos();ajustes();cortes();sistema()}
-
-function kpis(){var L=filtradas(true),c=cuenta(L),n=L.length,ef=n-c[0],todo=!$('fAro').value&&!$('fMun').value&&!$('fEnc').value&&!$('fTipo').value;
-  var k=[['','Encuestas reportadas',fmt(n),todo?pct(n,D.meta.meta_711)+' % de la meta '+fmt(D.meta.meta_711):'según los filtros'],
-    ['','Efectivas (cuentan)',fmt(ef),todo?pct(ef,D.meta.meta_711)+' % de la meta '+fmt(D.meta.meta_711):pct(ef,n)+' % de las reportadas'],
-    ['nc','No conformes',fmt(c[0]),pct(c[0],n)+' % · no cuentan'],['pv','Por verificar',fmt(c[1]),pct(c[1],n)+' %'],
-    ['ob','Con observación',fmt(c[2]),pct(c[2],n)+' %'],['ok','Conformes',pct(c[3],n)+' %',fmt(c[3])+' encuestas']];
-  $('kpis').innerHTML=k.map(function(x){return '<div class="kpi '+x[0]+'"><div class="n">'+x[2]+'</div><p>'+x[1]+'</p><small>'+x[3]+'</small></div>'}).join('')}
+function kpis(){var L=filtradas(),n=L.length,ef=L.filter(cuentaAv).length,h=L.filter(hall).length,v=L.filter(function(r){return !!r.vne}).length;
+  var todo=!$('fAro').value&&!$('fMun').value&&!$('fEnc').value&&!$('fTipo').value;
+  var k=[['','Registros reportados',fmt(n),todo?'Corte SISA 7.11':'Según los filtros'],
+    ['ok','Encuestas efectivas',fmt(ef),todo?pct(ef,D.meta.meta_711)+' % de la meta '+fmt(D.meta.meta_711):'Cuentan para el avance'],
+    ['ob','Registros con hallazgos',fmt(h),'Una fila por registro'],['','Sin hallazgos',fmt(n-h),'No hay alertas de Calidad']];
+  $('kpis').innerHTML=k.map(function(x){return '<div class="kpi '+x[0]+'"><div class="n">'+x[2]+'</div><p>'+x[1]+'</p><small>'+x[3]+'</small></div>'}).join('');
+  $('notaExclusion').textContent=fmt(n-ef)+' registros no cuentan para el avance'+(v?' en esta selección: '+fmt(v)+' visitas no efectivas documentadas y '+fmt(n-ef-v)+' por otros hallazgos.':' en esta selección.');
+}
 
 var ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/',BASES=null,BASE_ACT='',REF=null,MLAB=null,AJUSTAR=true;
 function capaEsri(srv,nat){return window.L.tileLayer(ESRI+srv+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:nat||19,attribution:'Mapa base: Esri, Maxar, Earthstar Geographics, HERE, Garmin, &copy; OpenStreetMap y comunidad de usuarios GIS'})}
@@ -348,77 +351,100 @@ function mapa(){
   var Lf=window.L;if(!MAP)iniciarMapa();
   if(CAPA)MAP.removeLayer(CAPA);CAPA=Lf.layerGroup();
   var vis={};[].forEach.call(document.querySelectorAll('#pEst input'),function(i){vis[i.value]=i.checked});
-  var L=filtradas(),sin=0,P={},B=[],cnt=[0,0,0,0],tam=Number($('lTam').value)||1,rep=$('lRep').checked,nrep=0;
-  L.forEach(function(r){cnt[r.e]++;if(r.lat==null){sin++;return}if(!vis[r.e])return;var k=r.lat+','+r.lon;(P[k]=P[k]||[]).push(r)});
+  var L=filtradas(),sin=0,P={},B=[],cnt=[0,0],tam=Number($('lTam').value)||1,rep=$('lRep').checked,nrep=0;
+  L.forEach(function(r){var g=grupoMapa(r);cnt[g]++;if(r.lat==null||r.lon==null){sin++;return}if(!vis[g])return;var k=r.lat+','+r.lon;(P[k]=P[k]||[]).push(r)});
   EST.forEach(function(e,i){var c=$('pc'+i);if(c)c.textContent=fmt(cnt[i])});
-  Object.keys(P).forEach(function(k){var g=P[k];g.sort(function(a,b){return a.e-b.e});var w=g[0].e,ll=[g[0].lat,g[0].lon];
-    var rad=(g.length>1?Math.min(14,5+2*Math.sqrt(g.length)):(w===3?4:5.5))*tam;
+  Object.keys(P).forEach(function(k){var g=P[k];g.sort(function(a,b){return grupoMapa(a)-grupoMapa(b)});var w=grupoMapa(g[0]),ll=[g[0].lat,g[0].lon];
+    var rad=(g.length>1?Math.min(14,5+2*Math.sqrt(g.length)):(w===1?4:5.5))*tam;
     if(rep&&g.length>1){nrep++;CAPA.addLayer(Lf.circleMarker(ll,{radius:rad+4*tam,color:(BASE_ACT==='oscuro'||BASE_ACT.indexOf('sat')===0)?'#ffffff':'#17324d',weight:2,fill:false,interactive:false}))}
-    var cm=Lf.circleMarker(ll,{radius:rad,color:'#fff',weight:1,fillColor:COLE[w],fillOpacity:w===3?.7:.92});
+    var cm=Lf.circleMarker(ll,{radius:rad,color:'#fff',weight:1,fillColor:COLE[w],fillOpacity:w===1?.7:.92});
     cm.bindPopup(function(){return popup(g)},{maxWidth:320});CAPA.addLayer(cm);B.push(ll)});
   CAPA.addTo(MAP);if(TERR.mun&&!LOCAL_LIM){TERR.mun.setStyle(estiloMun);etiquetas()}
   if(AJUSTAR&&B.length)MAP.fitBounds(B,{padding:[20,20],maxZoom:15});AJUSTAR=true;
   $('r2').textContent=fmt(L.length)+' encuestas según los filtros'+(sin?' · '+fmt(sin)+' sin coordenadas (no salen en el mapa)':'')+(rep&&nrep?' · '+fmt(nrep)+' puntos con varias encuestas (anillo oscuro)':'')+'.';
 }
 function popup(g){var h='<div class="pp">';if(g.length>1)h+='<p><b>'+g.length+' encuestas en este mismo punto</b></p>';
-  g.slice(0,6).forEach(function(r,i){h+=(i?'<hr style="border:0;border-top:1px solid #e8eef3;margin:6px 0">':'')+'<p>'+chip(r.e)+'</p><p><b>Fila SISA '+r.fila+'</b> · '+fcorta(r.f)+'</p><p>'+esc(cap(r.mun))+(r.barrio?' · '+esc(r.barrio):'')+'</p><p class="t">Encuestador: '+esc(cap(D.enc[r.enc].nombre))+'</p><p class="t">Vivienda '+esc(String(r.viv).toLowerCase())+' · '+esc(String(r.suelo).toLowerCase())+'</p>';
-    if(r.t.length)h+='<ul>'+r.t.map(function(t){return '<li>'+esc(TIPO[t].nombre)+'</li>'}).join('')+'</ul><p class="t">Qué hacer: '+esc(D.estados[r.e].accion)+'</p>'});
+  g.slice(0,6).forEach(function(r,i){h+=(i?'<hr style="border:0;border-top:1px solid #e8eef3;margin:6px 0">':'')+'<p>'+chip(grupoMapa(r))+'</p><p><b>Fila SISA '+r.fila+'</b> · '+fcorta(r.f)+'</p><p>'+esc(cap(r.mun))+(r.barrio?' · '+esc(r.barrio):'')+'</p><p class="t">Encuestador: '+esc(cap(D.enc[r.enc].nombre))+'</p><p class="t">Vivienda '+esc(String(r.viv).toLowerCase())+' · '+esc(String(r.suelo).toLowerCase())+'</p>';
+    if(r.t.length)h+='<ul>'+r.t.map(function(t){return '<li>'+esc(etiqueta(t))+'</li>'}).join('')+'</ul><p class="t">Qué hacer: '+esc(accion(r))+'</p>'});
   if(g.length>6)h+='<p class="t">y '+(g.length-6)+' más.</p>';return h+'</div>'}
 
 var ORD={};
-function th(t,k,txt,cls){var o=ORD[t]||{};return '<th class="s'+(cls?' '+cls:'')+(o.k===k?' on':'')+'" data-t="'+t+'" data-k="'+k+'">'+txt+' <span class="fl">'+(o.k===k?(o.d>0?'▲':'▼'):'↕')+'</span></th>'}
-function ord(t,L,F,def){var o=ORD[t]||def;ORD[t]=o;var f=F[o.k];L.sort(function(a,b){var x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y,'es'):x-y)*o.d});return L}
+function th(t,k,txt,cls){var o=ORD[t]||{};return '<th class="s'+(cls?' '+cls:'')+(o.k===k?' on':'')+'" aria-sort="'+(o.k===k?(o.d>0?'ascending':'descending'):'none')+'" data-t="'+t+'" data-k="'+k+'">'+'<button type="button" class="ord911">'+txt+' <span aria-hidden="true" class="fl">'+(o.k===k?(o.d>0?'▲':'▼'):'↕')+'</span></button></th>'}
+function ord(t,L,F,def){var o=ORD[t]||def;ORD[t]=o;var f=F[o.k]||F[def.k];L.sort(function(a,b){var x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y,'es'):x-y)*o.d});return L}
 document.addEventListener('click',function(e){var h=e.target.closest&&e.target.closest('th.s');if(!h)return;var t=h.getAttribute('data-t'),k=h.getAttribute('data-k'),o=ORD[t]||{};ORD[t]={k:k,d:o.k===k?-o.d:(k==='nom'||k==='mun'||k==='aro'?1:-1)};({tEnc:encuestadores,tMun:municipios,tAju:ajustes})[t]()});
-function barra(c,n){return '<div class="bar" title="'+c.map(function(x,i){return EST[i]+': '+x}).join(' · ')+'">'+c.map(function(x,i){return x?'<i style="width:'+(100*x/n)+'%;background:'+COLE[i]+'"></i>':''}).join('')+'</div>'}
-
-function encuestadores(){var L=filtradas(),A={};
-  L.forEach(function(r){var a=A[r.enc]=A[r.enc]||{i:r.enc,c:[0,0,0,0],n:0,M:{}};a.c[r.e]++;a.n++;a.M[r.mun]=1});
-  var V=Object.keys(A).map(function(k){var a=A[k],E=D.enc[a.i];a.nom=cap(E.nombre);a.aro=E.aro;a.riesgo=E.riesgo;a.prin=E.principal;a.mun=Object.keys(a.M).map(cap).join(', ');a.pc=a.c[3]/a.n;return a});
-  var RK={ALTO:0,MEDIO:1,BAJO:2};
-  ord('tEnc',V,{nom:function(a){return a.nom},aro:function(a){return a.aro},n:function(a){return a.n},nc:function(a){return a.c[0]},pv:function(a){return a.c[1]},ob:function(a){return a.c[2]},pc:function(a){return a.pc},r:function(a){return RK[a.riesgo]*1e4-a.c[0]-a.c[1]}},{k:'r',d:1});
-  var alto=V.filter(function(a){return a.riesgo==='ALTO'}).length;
-  $('r3').textContent=V.length+' encuestadores según los filtros · '+alto+' con riesgo alto.';
-  var h='<tr>'+th('tEnc','nom','Encuestador')+th('tEnc','aro','Área','xs')+'<th class="xs">Municipio</th>'+th('tEnc','n','Encuestas','num')+th('tEnc','nc','No conf.','num')+th('tEnc','pv','Por verif.','num')+th('tEnc','ob','Con obs.','num xs')+th('tEnc','pc','Conformes','num')+'<th class="xs">Estados</th><th class="xs">Hallazgo principal</th>'+th('tEnc','r','Riesgo')+'</tr>';
-  V.forEach(function(a){h+='<tr class="clk" data-enc="'+a.i+'"><td>'+esc(a.nom)+'</td><td class="xs">'+esc(a.aro)+'</td><td class="xs">'+esc(a.mun)+'</td><td class="num">'+a.n+'</td><td class="num'+(a.c[0]?' b':' z')+'">'+a.c[0]+'</td><td class="num'+(a.c[1]?'':' z')+'">'+a.c[1]+'</td><td class="num xs'+(a.c[2]?'':' z')+'">'+a.c[2]+'</td><td class="num">'+Math.round(100*a.pc)+' %</td><td class="xs">'+barra(a.c,a.n)+'</td><td class="xs">'+esc(a.prin||'—')+'</td><td><span class="chip '+a.riesgo+'">'+cap(a.riesgo)+'</span></td></tr>'});
-  $('tEnc').innerHTML=V.length?h:'<tr><td class="empty">Sin encuestas con estos filtros.</td></tr>';
-  [].forEach.call(document.querySelectorAll('#tEnc tr.clk'),function(tr){tr.onclick=function(){var i=tr.getAttribute('data-enc');$('fEnc').value=i;if($('fEnc').value!==i){$('fAro').value='';$('fMun').value='';llenarMun();llenarEnc();$('fEnc').value=i}pintar();$('m2').scrollIntoView({behavior:'smooth'})}})}
-
-function municipios(){var L=filtradas(),A={};
-  L.forEach(function(r){var a=A[r.mun]=A[r.mun]||{mun:r.mun,aro:r.aro,c:[0,0,0,0],n:0,E:{}};a.c[r.e]++;a.n++;a.E[r.enc]=1});
-  var V=Object.keys(A).map(function(k){var a=A[k];a.pc=a.c[3]/a.n;a.ne=Object.keys(a.E).length;return a});
-  ord('tMun',V,{mun:function(a){return a.mun},aro:function(a){return a.aro},n:function(a){return a.n},ef:function(a){return a.n-a.c[0]},nc:function(a){return a.c[0]},pv:function(a){return a.c[1]},ob:function(a){return a.c[2]},pc:function(a){return a.pc}},{k:'nc',d:-1});
-  $('r4').textContent=V.length+' municipios según los filtros.';
-  var h='<tr>'+th('tMun','mun','Municipio')+th('tMun','aro','Área','xs')+th('tMun','n','Reportadas','num')+th('tMun','ef','Efectivas','num')+th('tMun','nc','No conf.','num')+th('tMun','pv','Por verif.','num')+th('tMun','ob','Con obs.','num xs')+th('tMun','pc','Conformes','num')+'<th class="xs">Estados</th></tr>';
-  V.forEach(function(a){h+='<tr><td>'+esc(cap(a.mun))+'</td><td class="xs">'+esc(a.aro)+'</td><td class="num">'+a.n+'</td><td class="num">'+(a.n-a.c[0])+'</td><td class="num'+(a.c[0]?' b':' z')+'">'+a.c[0]+'</td><td class="num'+(a.c[1]?'':' z')+'">'+a.c[1]+'</td><td class="num xs'+(a.c[2]?'':' z')+'">'+a.c[2]+'</td><td class="num">'+Math.round(100*a.pc)+' %</td><td class="xs">'+barra(a.c,a.n)+'</td></tr>'});
-  $('tMun').innerHTML=V.length?h:'<tr><td class="empty">Sin encuestas con estos filtros.</td></tr>'}
-
-function tipos(){var L=filtradas(),C={};L.forEach(function(r){r.t.forEach(function(t){C[t]=(C[t]||0)+1})});
-  var EC={'NO CONFORME':0,'POR VERIFICAR':1,'CON OBSERVACIÓN':2};
-  var h='<tr><th>Hallazgo</th><th>Estado</th><th class="num">Encuestas</th><th class="xs">Qué significa</th><th>Qué hacer</th></tr>';
-  D.tipos.forEach(function(t){h+='<tr><td><b>'+esc(t.nombre)+'</b></td><td>'+chip(EC[t.estado])+'</td><td class="num'+(C[t.cod]?' b':' z')+'">'+fmt(C[t.cod]||0)+'</td><td class="xs">'+esc(t.que)+'</td><td>'+esc(t.accion)+'</td></tr>'});
-  $('tTip').innerHTML=h}
-
-function listaAju(){var obs=$('aObs').checked;return filtradas().filter(function(r){return r.e<2||(obs&&r.e===2)})}
+function etiqueta(t){
+  return ({VAC:'Encuesta sin respuestas ni personas',DUP:'Posible encuesta duplicada',GPS:'Ubicación por verificar',IDE:'Identidad o respuestas coincidentes',DAT:'Datos inconsistentes',SGP:'GPS faltante o compartido',VNE:'Visita no efectiva documentada'})[t] || ((TIPO[t]||{}).nombre) || t;
+}
+function comprobar(t){
+  return ({VAC:'Leer la observación y comprobar si fue visita no efectiva o formulario incompleto.',DUP:'Comparar las actas de la vivienda; conservar una solo si se confirma la repetición.',GPS:'Contrastar el punto con la ubicación de la vivienda; confirmar por llamada o visita si hace falta.',IDE:'Verificar identidad y/o similitud de respuestas en el acta; no asumir copia.',DAT:'Revisar la coherencia de los datos en la fuente; corregir si corresponde.',SGP:'Confirmar la ubicación y recuperar o corregir la coordenada si corresponde.',VNE:'Validada en los archivos de SISA y Misional; no es una encuesta efectiva. Consultar el acta si se necesita confirmar el motivo en campo.'})[t] || ((TIPO[t]||{}).accion) || 'Revisar el acta original.';
+}
+var MOT={NC:'Sin atención o contacto',SO:'Vivienda sin ocupantes',PT:'Pérdida total o demolición'};
+function motivo(r){return MOT[r.vne]||''}
+function evidencia(r){
+  var base=r.t.map(function(t){return ({VAC:'Sin personas registradas y sin respuestas «Sí»',DUP:'Coincidencia de dirección con documento o nombre en el cuadro SISA',VNE:motivo(r)})[t]}).filter(Boolean);
+  return base.concat(r.senales||[]).join('; ');
+}
+function hall(r){return r.t.length>0 || r.e===0}
+function cuentaAv(r){return r.e!==0 && !r.vne}
+function grupoMapa(r){return hall(r)?0:1}
+function razones(r){return r.t.map(etiqueta).join('; ') || (hall(r)?'Motivo no disponible en el corte':'Sin hallazgos')}
+function accion(r) {
+  if(!r.t.length)return hall(r)?'Consultar la fila original en SISA.':'Ninguna.';
+  return r.t.map(function(t){return etiqueta(t)+': '+comprobar(t)}).join(' ');
+}
+function agregar(A,k,r){var a=A[k]=A[k]||{ej:r,n:0,h:0,ef:0,v:0,tipos:{}};
+  a.n++;if(hall(r))a.h++;if(cuentaAv(r))a.ef++;if(r.vne)a.v++;
+  r.t.forEach(function(t){a.tipos[t]=(a.tipos[t]||0)+1});
+}
+function listaAju(){
+  var V=filtradas().filter(hall);
+  var F={tipo:razones,fila:function(r){return r.fila},f:function(r){return r.f},mun:function(r){return r.mun},enc:function(r){return D.enc[r.enc].nombre},cuenta:function(r){return cuentaAv(r)?1:0}};
+  return ord('tAju',V,F,{k:'fila',d:1})
+}
 function ajustes(){var V=listaAju();
-  ord('tAju',V,{e:function(r){return r.e*1e6+r.fila},fila:function(r){return r.fila},f:function(r){return r.f},mun:function(r){return r.mun},enc:function(r){return D.enc[r.enc].nombre}},{k:'e',d:1});
-  $('r6').textContent=fmt(V.length)+' encuestas por ajustar según los filtros'+($('aObs').checked?'':' (sin «con observación»)')+'.';
-  var h='<tr>'+th('tAju','e','Estado')+th('tAju','fila','Fila SISA','num')+th('tAju','f','Fecha')+th('tAju','mun','Municipio')+'<th class="xs">Barrio</th>'+th('tAju','enc','Encuestador')+'<th>Hallazgos</th><th class="xs">Qué hacer</th></tr>';
-  V.slice(0,1500).forEach(function(r){h+='<tr><td>'+chip(r.e)+'</td><td class="num">'+r.fila+'</td><td>'+fcorta(r.f)+'</td><td>'+esc(cap(r.mun))+'</td><td class="xs">'+esc(r.barrio)+'</td><td>'+esc(cap(D.enc[r.enc].nombre))+'</td><td>'+r.t.map(function(t){return esc(TIPO[t].nombre)}).join('; ')+'</td><td class="xs">'+esc(D.estados[r.e].accion)+'</td></tr>'});
-  if(V.length>1500)h+='<tr><td colspan="8" class="empty">Se muestran 1.500 de '+fmt(V.length)+'. Use los filtros o exporte a Excel.</td></tr>';
-  $('tAju').innerHTML=V.length?h:'<tr><td class="empty">Nada por ajustar con estos filtros.</td></tr>'}
-function exportar(){var V=listaAju().slice().sort(function(a,b){return a.e-b.e||D.enc[a.enc].nombre.localeCompare(D.enc[b.enc].nombre,'es')||a.fila-b.fila});
-  var f=[['Estado','Fila SISA','Fecha visita','Área operativa','Municipio','Barrio','Encuestador','Riesgo del encuestador','Hallazgos','Qué hacer','Cuenta en el avance','Estado de la vivienda','Tipo de suelo','Latitud','Longitud','Ajuste realizado (sí/no)','Observación del coordinador']];
-  V.forEach(function(r){var E=D.enc[r.enc];f.push([EST[r.e],r.fila,fcorta(r.f)+'/'+r.f.slice(0,4),r.aro,cap(r.mun),r.barrio,cap(E.nombre),cap(E.riesgo),r.t.map(function(t){return TIPO[t].nombre}).join('; '),D.estados[r.e].accion,r.e===0?'No':'Sí',r.viv,r.suelo,r.lat==null?'':r.lat,r.lon==null?'':r.lon,'',''])});
-  var en={};filtradas().forEach(function(r){var a=en[r.enc]=en[r.enc]||[0,0,0,0];a[r.e]++});
-  var g=[['Encuestador','Área operativa','Municipios','Riesgo','Hallazgo principal','Encuestas','No conformes','Por verificar','Con observación','Conformes','% conformes']];
-  Object.keys(en).forEach(function(i){var E=D.enc[i],c=en[i],n=c[0]+c[1]+c[2]+c[3];g.push([cap(E.nombre),E.aro,E.muns.map(cap).join(', '),cap(E.riesgo),E.principal,n,c[0],c[1],c[2],c[3],n?c[3]/n:0])});
-  descargar(xlsx([{n:'Lista de ajustes',r:f,w:[16,10,12,14,16,20,30,12,44,34,10,12,10,10,10,14,30],pct:[]},{n:'Por encuestador',r:g,w:[32,14,28,10,30,10,12,12,14,10,11],pct:[10]}]),'Calidad_711_ajustes_corte_'+String(D.meta.corte).replace(/[^0-9A-Za-z]+/g,'_')+'.xlsx')}
+  $('r6').textContent=fmt(V.length)+' registros con hallazgos según los filtros. Un registro puede tener más de un motivo.';
+  $('aXls').disabled=!V.length;
+  var h='<tr>'+th('tAju','fila','Fila SISA','num')+th('tAju','f','Fecha de visita')+th('tAju','mun','Municipio')+th('tAju','enc','Encuestador')+th('tAju','tipo','Hallazgo')+'<th>Señal detectada</th><th>Qué validar</th>'+th('tAju','cuenta','Cuenta para avance')+'</tr>';
+  V.slice(0,1500).forEach(function(r){h+='<tr><td class="num">'+r.fila+'</td><td>'+esc(r.f)+'</td><td>'+esc(cap(r.mun))+'</td><td>'+esc(cap(D.enc[r.enc].nombre))+'</td><td>'+esc(razones(r))+'</td><td>'+esc(evidencia(r)||'—')+'</td><td>'+esc(accion(r))+'</td><td>'+(cuentaAv(r)?'Sí':'No')+'</td></tr>'});
+  if(V.length>1500)h+='<tr><td colspan="8" class="empty">Se muestran 1.500 de '+fmt(V.length)+'. La descarga incluye todos los resultados filtrados.</td></tr>';
+  $('tAju').innerHTML=V.length?h:'<tr><td class="empty">No hay hallazgos con estos filtros.</td></tr>'
+}
+function exportar(){
+  var V=listaAju();if(!V.length)return;
+  var f=[['Fila SISA','Fecha de visita','Municipio','Encuestador','Hallazgo','Señal detectada','Qué validar','Cuenta para avance','Corte SISA','Resultado de la revisión','Nota del coordinador']];
+  V.forEach(function(r){f.push([r.fila,r.f,cap(r.mun),cap(D.enc[r.enc].nombre),razones(r),evidencia(r),accion(r),cuentaAv(r)?'Sí':'No',D.meta.corte,'',''])});
+  descargar(xlsx([{n:'Hallazgos',r:f,w:[12,16,19,26,48,54,75,17,22,28,34],pct:[]}]),'Calidad_711_Hallazgos_'+String(D.meta.corte).replace(/[^0-9A-Za-z]+/g,'_')+'.xlsx')
+}
+function encuestadores(){var A=Object.create(null);filtradas().forEach(function(r){agregar(A,r.enc,r)});
+  var V=Object.keys(A).map(function(k){var a=A[k];a.i=Number(k);a.nom=cap(D.enc[k].nombre);a.aro=D.enc[k].aro;return a});
+  ord('tEnc',V,{nom:function(a){return a.nom},aro:function(a){return a.aro},n:function(a){return a.n},h:function(a){return a.h},ef:function(a){return a.ef}},{k:'h',d:-1});
+  $('r3').textContent=fmt(V.length)+' encuestadores en la selección.';
+  var h='<tr>'+th('tEnc','nom','Encuestador')+th('tEnc','aro','Área','xs')+th('tEnc','n','Reportadas','num')+th('tEnc','h','Con hallazgos','num')+th('tEnc','ef','Efectivas','num')+'<th>Hallazgo más frecuente</th></tr>';
+  V.forEach(function(a){var k=Object.keys(a.tipos).sort(function(x,y){return a.tipos[y]-a.tipos[x]||etiqueta(x).localeCompare(etiqueta(y),'es')})[0];
+    h+='<tr><td><button type="button" class="lnk" data-enc="'+a.i+'">'+esc(a.nom)+'</button></td><td class="xs">'+esc(a.aro)+'</td><td class="num">'+fmt(a.n)+'</td><td class="num">'+fmt(a.h)+'</td><td class="num">'+fmt(a.ef)+'</td><td>'+esc(k?etiqueta(k):'—')+'</td></tr>'});
+  $('tEnc').innerHTML=V.length?h:'<tr><td class="empty">Sin registros con estos filtros.</td></tr>';
+  document.querySelectorAll('#tEnc button[data-enc]').forEach(function(b){b.onclick=function(){$('fEnc').value=b.getAttribute('data-enc');pintar();$('m6').scrollIntoView({behavior:'smooth'})}})
+}
+function municipios(){var A=Object.create(null);filtradas().forEach(function(r){agregar(A,r.mun,r)});
+  var V=Object.keys(A).map(function(k){var a=A[k];a.mun=cap(k);a.aro=a.ej.aro;return a});
+  ord('tMun',V,{mun:function(a){return a.mun},aro:function(a){return a.aro},n:function(a){return a.n},h:function(a){return a.h},ef:function(a){return a.ef}},{k:'h',d:-1});
+  $('r4').textContent=fmt(V.length)+' municipios en la selección.';
+  var h='<tr>'+th('tMun','mun','Municipio')+th('tMun','aro','Área','xs')+th('tMun','n','Reportadas','num')+th('tMun','h','Con hallazgos','num')+th('tMun','ef','Efectivas','num')+'</tr>';
+  V.forEach(function(a){h+='<tr><td>'+esc(a.mun)+'</td><td class="xs">'+esc(a.aro)+'</td><td class="num">'+fmt(a.n)+'</td><td class="num">'+fmt(a.h)+'</td><td class="num">'+fmt(a.ef)+'</td></tr>'});
+  $('tMun').innerHTML=V.length?h:'<tr><td class="empty">Sin registros con estos filtros.</td></tr>'
+}
+function tipos(){var C=Object.create(null);filtradas().forEach(function(r){r.t.forEach(function(t){C[t]=(C[t]||0)+1})});
+  var kk=Object.keys(C).sort(function(a,b){return C[b]-C[a]||etiqueta(a).localeCompare(etiqueta(b),'es')});
+  var h='<tr><th>Tipo de hallazgo</th><th class="num">Registros</th><th>Qué validar</th></tr>';
+  kk.forEach(function(t){h+='<tr><td><b>'+esc(etiqueta(t))+'</b></td><td class="num">'+fmt(C[t])+'</td><td>'+esc(comprobar(t))+'</td></tr>'});
+  $('tTip').innerHTML=kk.length?h:'<tr><td class="empty">No hay hallazgos con estos filtros.</td></tr>'
+}
+function cortes(){var C=D.cortes||[];var h='<tr><th>Corte</th><th class="num">Reportadas</th><th class="num">Con hallazgos</th><th class="num">Efectivas</th><th class="num">Visitas no efectivas documentadas</th></tr>';
+  C.forEach(function(c){var esActual=c.corte===D.meta.corte,n=esActual?R.filter(function(r){return !!r.vne}).length:0;
+    h+='<tr><td>'+esc(c.corte)+'</td><td class="num">'+fmt(c.reportadas)+'</td><td class="num">'+(esActual?fmt(R.filter(hall).length):'—')+'</td><td class="num">'+fmt(c.efectivas)+'</td><td class="num">'+(n?fmt(n):'—')+'</td></tr>'});
+  $('tCor').innerHTML=h
+}
 
-function cortes(){var C=D.cortes||[];var h='<tr><th>Corte</th><th class="num">Reportadas</th><th class="num">Efectivas</th><th class="num">No conformes</th><th class="num">Por verificar</th><th class="num xs">Con observación</th><th class="num">Conformes</th><th class="xs">Estados</th></tr>';
-  C.forEach(function(c,i){var p=C[i-1],d=function(k){if(!p)return'';var x=c[k]-p[k];return x?' <small style="color:var(--ink3)">('+(x>0?'+':'')+x+')</small>':''};
-    h+='<tr><td>'+esc(c.corte)+'</td><td class="num">'+fmt(c.reportadas)+d('reportadas')+'</td><td class="num">'+fmt(c.efectivas)+d('efectivas')+'</td><td class="num b">'+fmt(c.no_conforme)+d('no_conforme')+'</td><td class="num">'+fmt(c.por_verificar)+d('por_verificar')+'</td><td class="num xs">'+fmt(c.con_observacion)+d('con_observacion')+'</td><td class="num">'+fmt(c.conforme)+d('conforme')+'</td><td class="xs">'+barra([c.no_conforme,c.por_verificar,c.con_observacion,c.conforme],c.reportadas)+'</td></tr>'});
-  if(C.length<2)h+='<tr><td colspan="8" class="empty">Primer corte. Desde el próximo se verá cuánto bajan los no conformes y por verificar.</td></tr>';
-  $('tCor').innerHTML=h}
 function sistema(){var h='<tr><th>Tema</th><th class="num">Encuestas</th><th>Qué pasa</th><th>Ajuste propuesto</th></tr>';
   (D.sistema||[]).forEach(function(s){h+='<tr><td><b>'+esc(s.tema)+'</b></td><td class="num">'+fmt(s.n)+'</td><td>'+esc(s.que)+'</td><td>'+esc(s.ajuste)+'</td></tr>'});$('tSis').innerHTML=h}
 function descargar(blob,nombre){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
