@@ -163,7 +163,6 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 .paer711-sortable .s711-head:focus-visible{outline:2px solid #336b87;outline-offset:3px}
 .paer711-sortable th[aria-sort="ascending"] .s711-head,.paer711-sortable th[aria-sort="descending"] .s711-head{color:#1a4c7b;text-decoration:underline;text-underline-offset:3px}
 .ha711-bar{grid-template-columns:minmax(84px,1fr) 3fr minmax(9.5rem,1.25fr)}
-#tViv{min-width:870px}
 @media(max-width:540px){.ha711-bar{grid-template-columns:minmax(68px,1fr) 1fr minmax(8rem,1.3fr)}}
 
 .av711-operativa{background:#f8fafc;border:1px solid #dde7ef;border-radius:10px;padding:12px;margin:12px 0}
@@ -176,7 +175,6 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 .av711-tracks{display:grid;gap:4px}
 .av711-tracks .rv711-track{height:8px}
 .av711-pair small{text-align:right;display:block;color:#334e68}
-#tViv{min-width:1000px}
 @media(max-width:540px){.av711-pair{grid-template-columns:90px 1fr 4rem}}
 
 .av711-operativa>summary{cursor:pointer;font-weight:700;color:#214e76}
@@ -219,6 +217,38 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 @media(max-width:760px){.av711-tabla-shell{max-height:70vh}.av711-tabla-tools .xl{margin-left:0;width:auto}}
 @media print{.av711-tabla-shell{max-height:none;overflow:visible}#tViv thead th{position:static;print-color-adjust:exact}#tViv .av711-cumpl{print-color-adjust:exact}}
 
+/* Avance 7.11: la tabla se ajusta al ancho disponible. */
+.av711-tabla-shell{min-width:0;overflow-x:hidden}
+#tViv{min-width:0;width:100%;table-layout:fixed}
+#tViv thead th:first-child{width:20%}
+#tViv thead th:not(:first-child){width:10%}
+#tViv thead button{padding:10px 5px;white-space:normal;overflow-wrap:anywhere;letter-spacing:0}
+#tViv thead th,#tViv tbody th,#tViv tfoot th{white-space:normal;overflow-wrap:anywhere}
+#tViv tbody :is(th,td),#tViv tfoot :is(th,td){padding-inline:7px}
+#tViv td.av711-cumpl{width:auto}
+#tViv td .av711-etiqueta{display:none}
+#tViv .av711-cumpl .chip{max-width:100%;padding-inline:1px;font-size:inherit}
+@media screen and (max-width:680px){
+  #tViv,#tViv thead,#tViv tbody,#tViv tfoot{display:block}
+  #tViv thead tr,#tViv tr:not(.av711-grupo){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #tViv thead th:first-child,#tViv thead th:not(:first-child){position:static;width:auto;text-align:left}
+  #tViv thead th:first-child{grid-column:1/-1}
+  #tViv thead button{min-height:34px;padding:5px;line-height:1.25;font-size:11px}
+  #tViv tbody th,#tViv tfoot th{grid-column:1/-1;font-size:13px}
+  #tViv tr.av711-grupo,#tViv tr.av711-grupo th{display:block}
+  #tViv tbody td,#tViv tfoot td{padding:5px;text-align:left;min-width:0}
+  #tViv td .av711-etiqueta{display:block;font-size:10px;font-weight:600;line-height:1.15;min-height:2.3em;overflow-wrap:anywhere}
+  #tViv .av711-municipio{border-bottom:2px solid #cbd8e3}
+}
+/* Evita que un bloque ensanche a los demás por su ancho intrínseco. */
+.duo{grid-template-columns:minmax(0,1fr)}
+.duo>.module{min-width:0}
+@media screen and (max-width:400px){
+  #bAct{grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,.55fr)) minmax(64px,1fr);column-gap:5px}
+  #bAct :is(.h,.lb){overflow-wrap:anywhere;white-space:normal}
+  #bAct .chip{padding-inline:3px;max-width:100%;white-space:normal}
+}
+
 </style>
 </head>
 <body>
@@ -260,6 +290,75 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       </div>
       <div class="legend" id="leg1"></div>
       <div class="bars" id="bAct"></div>
+    </div></section>
+
+  <section class="module" id="m6"><div class="mh"><h2>Viviendas 7.11</h2><p class="res" id="r6"></p></div>
+    <div class="mb">
+
+      <div id="rv711tabs" class="rv711-tabs noprint" role="tablist" aria-label="Viviendas 7.11">
+        <button id="rv711overview" type="button" class="rv711-tab" role="tab" aria-selected="true" aria-controls="rv711overviewpanel">Avance</button>
+        <button id="hal711tab" type="button" class="rv711-tab" role="tab" aria-selected="false" aria-controls="hal711panel" tabindex="-1">Hallazgos</button>
+        <button id="rv711tab" type="button" class="rv711-tab" role="tab" aria-selected="false" aria-controls="rv711panel" tabindex="-1">Revisión de actas</button>
+        <button id="cod711tab" type="button" class="rv711-tab" role="tab" aria-selected="false" aria-controls="cod711panel" tabindex="-1">Validar código PAER</button>
+      </div>
+      <div id="rv711overviewpanel" role="tabpanel" aria-labelledby="rv711overview">
+      <div class="rv711-tools noprint" id="av711controles">
+        <label>Filtrar por ARO <select id="av711aro"><option value="">Todos los ARO</option></select></label>
+      </div>
+      <div class="kpis" id="k6" style="padding:4px 0 14px"></div>
+
+      <details class="av711-operativa" id="av711operativa">
+        <summary><span class="av711-show">Ver gráfica</span><span class="av711-hide">Ocultar gráfica</span></summary>
+        <div class="av711-chart-body">
+          <div class="rv711-tools noprint"><label>Priorizar gráfica por <select id="av711prioridad"><option value="pendiente">Pendiente</option><option value="revision">Sin verificar</option></select></label></div>
+        <strong id="av711titulo">Dónde enfocar el seguimiento</strong>
+        <p id="av711nota" class="rv711-legend"></p>
+        <div class="rev711-legend"><span><i style="background:#265e89"></i>Pendiente</span><span><i style="background:#9a4c19"></i>Sin verificar</span></div>
+        <div id="av711grafica" class="rv711-chart" role="list" aria-labelledby="av711titulo"></div>
+        </div>
+      </details>
+      <div class="av711-tabla-tools noprint"><label><input type="checkbox" id="av711agrupar" checked> Agrupar por ARO</label><small id="av711orden"></small><button type="button" class="xl" id="av711xls" disabled>Descargar Excel</button></div>
+      <div class="scroll av711-tabla-shell"><table id="tViv" role="table" aria-label="Avance de Viviendas por municipio"></table></div>
+      </div>
+      <div id="rv711panel" role="tabpanel" aria-labelledby="rv711tab" hidden>
+        <p id="rv711source" class="rv711-legend"></p>
+        <div id="rv711kpi" class="kpis" style="padding:4px 0 10px"></div>
+        <div id="rv711body" hidden>
+          <div class="rv711-tools"><strong id="rv711title">Sin verificar por municipio</strong>
+            <label>Ver gráfico <select id="rv711group"><option value="municipios">Por municipio</option><option value="fechas">Por fecha de visita</option></select></label>
+          </div>
+          <div id="rv711aroleyenda" class="rev711-legend" aria-label="Colores por ARO"></div><div id="rv711chart" class="rv711-chart" role="list" aria-labelledby="rv711title"></div>
+          <div class="rv711-tools"><strong>Detalle por municipio</strong><label>Buscar municipio <input id="rv711query" type="search"></label></div>
+          <div class="scroll" style="max-height:520px"><table id="rv711table" class="paer711-sortable" aria-label="Estado de actas por municipio"></table></div>
+          <p class="rv711-note">El estado corresponde a lo registrado en el aplicativo al corte. El archivo no contiene fecha de revisión ni registra gestiones fuera del sistema. La antigüedad se mide desde la fecha de visita en días calendario; 3 y 7 días son referencias de seguimiento, no plazos oficiales. Las actas eliminadas no cuentan como pendientes.</p>
+        </div>
+      </div>
+
+      <div id="cod711panel" role="tabpanel" aria-labelledby="cod711tab" hidden>
+        <p id="cod711source" class="rv711-legend"></p>
+        <p class="rv711-note">Casos del módulo de Viviendas exportados con código 7.5. Se muestran como posibles inconsistencias, separados de los totales oficiales del 7.11.</p>
+        <div id="cod711kpi" class="kpis" style="padding:4px 0 10px"></div>
+        <div id="cod711body" hidden>
+          <div class="rv711-tools"><strong>Casos por municipio</strong><label>Buscar municipio <input id="cod711query" type="search"></label></div>
+          <div class="scroll" style="max-height:520px"><table id="cod711table" class="paer711-sortable" aria-label="Actas con código 7.5 por municipio"></table></div>
+          <p class="rv711-note"><strong>Qué verificar:</strong> comparar «Código (no modificar)» y «COD PAER» en actas de muestra frente al aplicativo y al CSV. «Con campos de vivienda» cuenta registros con estado de vivienda, tipo de predio, tenencia y dos numerales diligenciados. El patrón sirve para priorizar, no confirma un error ni reclasifica actas.</p>
+        </div>
+      </div>
+
+      <div id="hal711panel" role="tabpanel" aria-labelledby="hal711tab" hidden>
+        <p id="hal711source" class="rv711-legend"></p>
+        <div id="hal711kpi" class="kpis" style="padding:4px 0 10px"></div>
+        <div id="hal711body" hidden>
+          <div class="rv711-tools"><strong id="hal711title">Municipios según viviendas averiadas</strong>
+            <label>Zona <select id="hal711zona"><option value="total">Todas</option><option value="urbano">Urbana</option><option value="rural">Rural</option></select></label>
+            <label>Gráfico <select id="hal711rank"><option value="vol">Por cantidad</option><option value="pct">Por proporción</option></select></label>
+          </div>
+          <div id="hal711chart" class="rv711-chart" role="list" aria-labelledby="hal711title"></div>
+          <div class="rv711-tools"><strong>Detalle de hallazgos</strong><label>Buscar municipio <input id="hal711query" type="search"></label></div>
+          <div class="scroll" style="max-height:520px"><table id="hal711table" class="paer711-sortable" aria-label="Hallazgos del formulario por municipio"></table></div>
+          <p class="rv711-note">La clasificación proviene del formulario F-AS-SB-22; no es un dictamen estructural. Campo de afectación vacío significa que el dato se debe verificar, no que la vivienda no esté registrada. Los casos con código PAER dudoso no se suman.</p>
+        </div>
+      </div>
     </div></section>
 
   <section class="module" id="m2"><div class="mh"><h2>Avance por profesional</h2><p class="res" id="r2"></p></div>
@@ -308,75 +407,6 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       <label>Orden<select id="cOrd"><option value="nom">Municipio (A–Z)</option><option value="mas">Más cumplido primero</option><option value="menos">Menos cumplido primero</option></select></label><label class="chk"><input type="checkbox" id="cPen"> Solo pendientes</label><button type="button" class="xl" id="cXls" title="Descarga en Excel lo que muestran los filtros">Exportar a Excel</button></div>
       <div class="legend"><span><span class="ac si">✔ 7.2 · acta</span> Con acta: abre el PDF en Drive</span><span><span class="ac rv">⚠ 7.9 · acta</span> Con acta, por revisar</span><span><span class="ac no">○ 7.6</span> Pendiente</span><span><span class="ac ft">Fotos</span> Registro fotográfico</span></div>
       <div class="scroll" id="cen"></div>
-    </div></section>
-
-  <section class="module" id="m6"><div class="mh"><h2>Viviendas 7.11</h2><p class="res" id="r6"></p></div>
-    <div class="mb">
-
-      <div id="rv711tabs" class="rv711-tabs noprint" role="tablist" aria-label="Viviendas 7.11">
-        <button id="rv711overview" type="button" class="rv711-tab" role="tab" aria-selected="true" aria-controls="rv711overviewpanel">Avance</button>
-        <button id="hal711tab" type="button" class="rv711-tab" role="tab" aria-selected="false" aria-controls="hal711panel" tabindex="-1">Hallazgos</button>
-        <button id="rv711tab" type="button" class="rv711-tab" role="tab" aria-selected="false" aria-controls="rv711panel" tabindex="-1">Revisión de actas</button>
-        <button id="cod711tab" type="button" class="rv711-tab" role="tab" aria-selected="false" aria-controls="cod711panel" tabindex="-1">Validar código PAER</button>
-      </div>
-      <div id="rv711overviewpanel" role="tabpanel" aria-labelledby="rv711overview">
-      <div class="rv711-tools noprint" id="av711controles">
-        <label>Filtrar por ARO <select id="av711aro"><option value="">Todos los ARO</option></select></label>
-      </div>
-      <div class="kpis" id="k6" style="padding:4px 0 14px"></div>
-
-      <details class="av711-operativa" id="av711operativa">
-        <summary><span class="av711-show">Ver gráfica</span><span class="av711-hide">Ocultar gráfica</span></summary>
-        <div class="av711-chart-body">
-          <div class="rv711-tools noprint"><label>Priorizar gráfica por <select id="av711prioridad"><option value="pendiente">Pendiente</option><option value="revision">Sin verificar</option></select></label></div>
-        <strong id="av711titulo">Dónde enfocar el seguimiento</strong>
-        <p id="av711nota" class="rv711-legend"></p>
-        <div class="rev711-legend"><span><i style="background:#265e89"></i>Pendiente</span><span><i style="background:#9a4c19"></i>Sin verificar</span></div>
-        <div id="av711grafica" class="rv711-chart" role="list" aria-labelledby="av711titulo"></div>
-        </div>
-      </details>
-      <div class="av711-tabla-tools noprint"><label><input type="checkbox" id="av711agrupar" checked> Agrupar por ARO</label><small id="av711orden"></small><button type="button" class="xl" id="av711xls" disabled>Descargar Excel</button></div>
-      <div class="scroll av711-tabla-shell"><table id="tViv" aria-label="Avance de Viviendas por municipio"></table></div>
-      </div>
-      <div id="rv711panel" role="tabpanel" aria-labelledby="rv711tab" hidden>
-        <p id="rv711source" class="rv711-legend"></p>
-        <div id="rv711kpi" class="kpis" style="padding:4px 0 10px"></div>
-        <div id="rv711body" hidden>
-          <div class="rv711-tools"><strong id="rv711title">Sin verificar por municipio</strong>
-            <label>Ver gráfico <select id="rv711group"><option value="municipios">Por municipio</option><option value="fechas">Por fecha de visita</option></select></label>
-          </div>
-          <div id="rv711aroleyenda" class="rev711-legend" aria-label="Colores por ARO"></div><div id="rv711chart" class="rv711-chart" role="list" aria-labelledby="rv711title"></div>
-          <div class="rv711-tools"><strong>Detalle por municipio</strong><label>Buscar municipio <input id="rv711query" type="search"></label></div>
-          <div class="scroll" style="max-height:520px"><table id="rv711table" class="paer711-sortable" aria-label="Estado de actas por municipio"></table></div>
-          <p class="rv711-note">El estado corresponde a lo registrado en el aplicativo al corte. El archivo no contiene fecha de revisión ni registra gestiones fuera del sistema. La antigüedad se mide desde la fecha de visita en días calendario; 3 y 7 días son referencias de seguimiento, no plazos oficiales. Las actas eliminadas no cuentan como pendientes.</p>
-        </div>
-      </div>
-
-      <div id="cod711panel" role="tabpanel" aria-labelledby="cod711tab" hidden>
-        <p id="cod711source" class="rv711-legend"></p>
-        <p class="rv711-note">Casos del módulo de Viviendas exportados con código 7.5. Se muestran como posibles inconsistencias, separados de los totales oficiales del 7.11.</p>
-        <div id="cod711kpi" class="kpis" style="padding:4px 0 10px"></div>
-        <div id="cod711body" hidden>
-          <div class="rv711-tools"><strong>Casos por municipio</strong><label>Buscar municipio <input id="cod711query" type="search"></label></div>
-          <div class="scroll" style="max-height:520px"><table id="cod711table" class="paer711-sortable" aria-label="Actas con código 7.5 por municipio"></table></div>
-          <p class="rv711-note"><strong>Qué verificar:</strong> comparar «Código (no modificar)» y «COD PAER» en actas de muestra frente al aplicativo y al CSV. «Con campos de vivienda» cuenta registros con estado de vivienda, tipo de predio, tenencia y dos numerales diligenciados. El patrón sirve para priorizar, no confirma un error ni reclasifica actas.</p>
-        </div>
-      </div>
-
-      <div id="hal711panel" role="tabpanel" aria-labelledby="hal711tab" hidden>
-        <p id="hal711source" class="rv711-legend"></p>
-        <div id="hal711kpi" class="kpis" style="padding:4px 0 10px"></div>
-        <div id="hal711body" hidden>
-          <div class="rv711-tools"><strong id="hal711title">Municipios según viviendas averiadas</strong>
-            <label>Zona <select id="hal711zona"><option value="total">Todas</option><option value="urbano">Urbana</option><option value="rural">Rural</option></select></label>
-            <label>Gráfico <select id="hal711rank"><option value="vol">Por cantidad</option><option value="pct">Por proporción</option></select></label>
-          </div>
-          <div id="hal711chart" class="rv711-chart" role="list" aria-labelledby="hal711title"></div>
-          <div class="rv711-tools"><strong>Detalle de hallazgos</strong><label>Buscar municipio <input id="hal711query" type="search"></label></div>
-          <div class="scroll" style="max-height:520px"><table id="hal711table" class="paer711-sortable" aria-label="Hallazgos del formulario por municipio"></table></div>
-          <p class="rv711-note">La clasificación proviene del formulario F-AS-SB-22; no es un dictamen estructural. Campo de afectación vacío significa que el dato se debe verificar, no que la vivienda no esté registrada. Los casos con código PAER dudoso no se suman.</p>
-        </div>
-      </div>
     </div></section>
 
   <div class="foot"><span id="ver"></span><span class="noprint"><button onclick="window.print()">Imprimir o guardar PDF</button> · <button id="salir">Cerrar sesión</button></span></div>
@@ -774,7 +804,8 @@ function viviendas(){
   function completo(k){return L.length&&L.every(function(m){return m[k]!=null})?suma(k):null}
   var C=base?{programadas:suma('prog'),ejecutadas:suma('enc'),contabilizadas:suma('meta'),excedentes:suma('extra'),pendientes:suma('pen')}:null;
   function tarjeta(x,label,sub){return '<div class="kpi"><div class="n">'+x+'</div><p>'+label+'</p>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
-  function celda(x,cls){return '<td class="num'+(cls?' '+cls:'')+'">'+(x==null?'—':f(x))+'</td>'}
+  function etiquetaMovil(texto){return '<small class="av711-etiqueta" aria-hidden="true">'+esc(texto)+'</small>'}
+  function celda(x,cls,etiqueta){return '<td role="cell" class="num'+(cls?' '+cls:'')+'">'+etiquetaMovil(etiqueta)+(x==null?'—':f(x))+'</td>'}
   $('r6').textContent=(scope||'Todos los ARO')+' · '+L.length+' municipios · Avance con tope de 100 % por municipio. Censo es referencia.'+(R&&R.corte?' Revisión al '+R.corte+'.':'');
   kn.innerHTML=tarjeta(C?f(C.programadas):'—','Programadas')+
     tarjeta(f(suma('enc')),'Ejecutadas en SISA',C?f(C.excedentes)+' excedentes':'')+
@@ -804,22 +835,22 @@ function viviendas(){
   var ordenarPor=TS.tViv;
   function encab(clave,etiqueta,clase){
     var activa=ordenarPor.k===clave,icono=activa?(ordenarPor.d>0?'▲':'▼'):'↕';
-    return '<th scope="col" class="sth '+(clase||'')+(activa?' on':'')+'" data-t="tViv" data-k="'+clave+'"'+
+    return '<th role="columnheader" scope="col" class="sth '+(clase||'')+(activa?' on':'')+'" data-t="tViv" data-k="'+clave+'"'+
       (activa?' aria-sort="'+(ordenarPor.d>0?'ascending':'descending')+'"':'')+
       '><button type="button">'+etiqueta+' <span class="fl" aria-hidden="true">'+icono+'</span></button></th>';
   }
   var columnas=[['nombre','Municipio'],['prog','Programadas'],['enc','Ejecutadas en SISA'],['extra','Excedente'],['sin','Sin verificar'],
     ['elim','Eliminadas'],['pen','Pendiente'],['vis','Censo'],['av','% de avance']];
-  var h='<thead><tr>'+columnas.map(function(c,i){return encab(c[0],c[1],i?'num':'')}).join('')+'</tr></thead>';
+  var h='<thead role="rowgroup"><tr role="row">'+columnas.map(function(c,i){return encab(c[0],c[1],i?'num':'')}).join('')+'</tr></thead>';
   function datosFila(m){
     return [m.nombre,m.prog,m.enc,m.extra,m.sin,m.elim,m.pen,m.vis,m.prog>0&&m.meta!=null?m.meta/m.prog:null];
   }
   var exportar=[columnas.map(function(c){return c[1]})];
   function fila(m,i,clase){
     var d=datosFila(m);exportar.push(d);
-    return '<tr class="'+(clase||('av711-municipio'+(i%2?' av711-par':'')))+'"><th scope="row">'+esc(d[0])+'</th>'+
-      d.slice(1,8).map(function(v,j){return celda(v,j===2&&v>0?'av711-exceso':'')}).join('')+
-      '<td class="av711-cumpl">'+badgeMeta711(m.meta,m.prog,m.extra)+'</td></tr>';
+    return '<tr role="row" class="'+(clase||('av711-municipio'+(i%2?' av711-par':'')))+'"><th role="rowheader" scope="row">'+esc(d[0])+'</th>'+
+      d.slice(1,8).map(function(v,j){return celda(v,j===2&&v>0?'av711-exceso':'',columnas[j+1][1])}).join('')+
+      '<td role="cell" class="av711-cumpl">'+etiquetaMovil(columnas[8][1])+badgeMeta711(m.meta,m.prog,m.extra)+'</td></tr>';
   }
   function sumaGrupo(filas,k){
     return filas.reduce(function(n,m){return n+numeroActas711(m[k])},0);
@@ -844,11 +875,11 @@ function viviendas(){
   var cuerpo=agrupar?grupos.map(function(g){
     var filas=g[1],a=nombreARO[g[0]];
     exportar.push([a]);
-    return '<tbody><tr class="av711-grupo"><th scope="rowgroup" colspan="9">'+esc(a)+'<small>'+filas.length+' municipios</small></th></tr>'+
+    return '<tbody role="rowgroup"><tr role="row" class="av711-grupo"><th role="rowheader" scope="rowgroup" colspan="9">'+esc(a)+'<small>'+filas.length+' municipios</small></th></tr>'+
       filas.map(function(m,i){return fila(m,i)}).join('')+totalFila(filas,'Subtotal '+a,'av711-subtotal')+'</tbody>';
-  }).join(''):'<tbody>'+L.map(function(m,i){return fila(m,i)}).join('')+'</tbody>';
+  }).join(''):'<tbody role="rowgroup">'+L.map(function(m,i){return fila(m,i)}).join('')+'</tbody>';
   var total=scope?'Total '+nombreARO[scope]:'Total general';
-  table.innerHTML=h+cuerpo+'<tfoot>'+totalFila(L,total,'av711-total')+'</tfoot>';
+  table.innerHTML=h+cuerpo+'<tfoot role="rowgroup">'+totalFila(L,total,'av711-total')+'</tfoot>';
   if(xls){
     xls.disabled=!L.length;
     xls.onclick=function(){
