@@ -399,6 +399,41 @@ function viviendas(){
   if(!V){$('k6').innerHTML='<p class="empty">Este corte de datos no trae las encuestas de vivienda 7.11.</p>';$('tViv').innerHTML='';$('r6').textContent='';return}
   function f(n){return Number(n||0).toLocaleString('es-CO')}
   function k(n,t){return '<div class="kpi"><div class="n">'+n+'</div><p>'+t+'</p></div>'}
+  // D-32: Programadas (ASIGNACION) is the denominator; Censo stays as reference.
+  var programadas=Number(V.programadas_total);
+  if(V.programadas_total!=null && Number.isFinite(programadas) && programadas>0){
+    var filas711=(V.por_municipio||[]).map(function(m){
+      var p=Number(m.programadas),enc=Number(m.encuestas)||0;
+      p=m.programadas!=null && Number.isFinite(p) && p>=0?p:null;
+      return {nombre:m.mun,prog:p,enc:enc,av:p>0?enc/p:-1,pen:p==null?null:Math.max(0,p-enc),
+        vis:m.a_visitar,ave:m.averiada,hab:m.habitable};
+    });
+    var pendientes=V.pendiente_total==null?filas711.reduce(function(a,m){return a+(m.pen||0)},0):V.pendiente_total;
+    var ratioTotal=V.encuestas/programadas, pctTotal=(100*ratioTotal).toLocaleString('es-CO',{maximumFractionDigits:1})+' %';
+    $('r6').textContent='Encuestas F-AS-SB-22 en SISA'+(V.desde?' del '+V.desde+' al '+V.hasta:'')+
+      ' · El cumplimiento se mide contra Programadas; el censo es solo una referencia.';
+    $('k6').innerHTML=k(f(V.encuestas),'Encuestas digitadas')+
+      k('<i class="dot '+nivel(ratioTotal).c+'"></i>'+pctTotal,'de '+f(programadas)+' viviendas programadas')+
+      k(f(pendientes),'Viviendas por encuestar según la programación municipal')+
+      k(f(V.averiada),'Averiadas · '+f(V.habitable)+' habitables');
+    ordT(filas711,'tViv',{nombre:function(m){return m.nombre},prog:function(m){return m.prog==null?-1:m.prog},
+      enc:function(m){return m.enc},av:function(m){return m.av},pen:function(m){return m.pen==null?-1:m.pen},
+      vis:function(m){return m.vis==null?-1:m.vis},ave:function(m){return m.ave}});
+    var tabla='<thead><tr>'+th('tViv','nombre','Municipio')+th('tViv','prog','Programadas','num')+
+      th('tViv','enc','Encuestas','num')+th('tViv','av','Encuestas / programadas')+th('tViv','pen','Pendiente','num')+
+      th('tViv','vis','Censo','num xs')+th('tViv','ave','Averiadas','num xs')+
+      '<th class="num xs">Habitables</th></tr></thead><tbody>';
+    function celda711(n,cl){return '<td class="num'+(cl?' '+cl:'')+'">'+(n==null?'—':f(n))+'</td>'}
+    filas711.forEach(function(m){
+      tabla+='<tr><td>'+esc(m.nombre)+'</td>'+celda711(m.prog)+celda711(m.enc)+
+        '<td>'+((m.prog||0)>0?chip(m.av):'<span class="chip na"><span>Sin programación</span></span>')+'</td>'+
+        celda711(m.pen)+celda711(m.vis,'xs')+celda711(m.ave,'xs')+celda711(m.hab,'xs')+'</tr>';
+    });
+    $('tViv').innerHTML=tabla+'</tbody><tfoot><tr><th scope="row">Total</th>'+celda711(programadas)+
+      celda711(V.encuestas)+'<td><span class="chip '+nivel(ratioTotal).c+'"><span>'+pctTotal+'</span></span></td>'+celda711(pendientes)+
+      celda711(V.a_visitar,'xs')+celda711(V.averiada,'xs')+celda711(V.habitable,'xs')+'</tr></tfoot>';
+    return;
+  }
   var av=V.a_visitar||0;
   $('r6').textContent='Encuestas F-AS-SB-22 en SISA'+(V.desde?' del '+V.desde+' al '+V.hasta:'')+' · '+V.municipios+' municipios · se cuentan todas las encuestas.';
   $('k6').innerHTML=k(f(V.encuestas),'Encuestas digitadas')+
