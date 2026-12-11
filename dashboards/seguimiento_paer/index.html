@@ -184,6 +184,41 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 .av711-operativa .av711-hide,.av711-operativa[open] .av711-show{display:none}
 .av711-operativa[open] .av711-hide{display:inline}
 .av711-chart-body{padding-top:12px}
+.av711-tabla-tools{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:14px 0 8px;color:#28435a}
+.av711-tabla-tools label{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;cursor:pointer}
+.av711-tabla-tools input{accent-color:#19496a;width:16px;height:16px}
+.av711-tabla-tools small{font-size:12px;color:#476077}
+.av711-tabla-shell{border:1px solid #cbd8e3;border-radius:10px;max-height:clamp(650px,78vh,850px)}
+#tViv{border-collapse:separate;border-spacing:0;color:#17324d}
+#tViv thead th{background:#19496a;color:#fff;border-bottom:1px solid #163c57;z-index:2;padding:0;white-space:nowrap}
+#tViv thead th.sth:hover,#tViv thead th.sth.on{color:#fff;background:#123b59}
+#tViv thead button{width:100%;display:block;padding:11px 10px;background:transparent;color:inherit;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:inherit;white-space:nowrap}
+#tViv thead button:focus-visible{outline:2px solid #c8f3ee;outline-offset:-4px}
+#tViv .fl{padding-left:3px}
+#tViv tbody th,#tViv tfoot th{position:static;text-transform:none;letter-spacing:normal;white-space:nowrap;font-size:13px}
+#tViv tbody :is(th,td),#tViv tfoot :is(th,td){border-bottom:1px solid #e1e9f0;padding:9px 10px}
+#tViv tr.av711-municipio th{color:#24465f;font-weight:650}
+#tViv tr.av711-municipio.av711-par :is(th,td){background:#f4f8fb}
+#tViv tr.av711-grupo th{background:#e0eef6;border-top:1px solid #bfd3e1;color:#19496a;font-weight:750}
+#tViv tr.av711-grupo small{margin-left:9px;color:#486478;font-size:12px;font-weight:600}
+#tViv tr.av711-subtotal :is(th,td){background:#eaf2f8;font-weight:700;color:#183b55;border-top:1px solid #c8d9e5}
+#tViv tr.av711-total :is(th,td){background:#d9e9f4;font-weight:800;color:#123954;border-top:2px solid #9db9ce}
+#tViv td.av711-exceso{font-weight:700}
+#tViv td.av711-cumpl{text-align:right;width:8rem}
+#tViv td.av711-cumpl:has(.chip.meta){background:var(--metabg);color:#fff}
+#tViv td.av711-cumpl:has(.chip.ok){background:var(--okbg);color:#3d5a06}
+#tViv td.av711-cumpl:has(.chip.warn){background:var(--warnbg);color:#7a5404}
+#tViv td.av711-cumpl:has(.chip.bad){background:var(--badbg);color:#93450f}
+#tViv td.av711-cumpl:has(.chip.pend){background:var(--pendbg);color:#9b2f27}
+@supports selector(td:has(.chip)){
+ #tViv .av711-cumpl .chip:not(.na){color:inherit;background:none;padding:1px 0}
+ #tViv .av711-cumpl .chip:not(.na) span{color:inherit}
+ #tViv .av711-cumpl .chip:not(.na)::before{display:none}
+}
+.av711-tabla-tools .xl{margin-left:auto}
+@media(max-width:760px){.av711-tabla-shell{max-height:70vh}.av711-tabla-tools .xl{margin-left:0;width:auto}}
+@media print{.av711-tabla-shell{max-height:none;overflow:visible}#tViv thead th{position:static;print-color-adjust:exact}#tViv .av711-cumpl{print-color-adjust:exact}}
+
 </style>
 </head>
 <body>
@@ -300,7 +335,8 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
         <div id="av711grafica" class="rv711-chart" role="list" aria-labelledby="av711titulo"></div>
         </div>
       </details>
-      <div class="scroll" style="max-height:560px"><table id="tViv"></table></div>
+      <div class="av711-tabla-tools noprint"><label><input type="checkbox" id="av711agrupar" checked> Agrupar por ARO</label><small id="av711orden"></small><button type="button" class="xl" id="av711xls" disabled>Descargar Excel</button></div>
+      <div class="scroll av711-tabla-shell"><table id="tViv" aria-label="Avance de Viviendas por municipio"></table></div>
       </div>
       <div id="rv711panel" role="tabpanel" aria-labelledby="rv711tab" hidden>
         <p id="rv711source" class="rv711-legend"></p>
@@ -712,8 +748,8 @@ function badgeMeta711(cuenta,p,exceso){
 }
 
 function viviendas(){
-  var V=D.viviendas_711, kn=$('k6'), table=$('tViv'), sel=$('av711aro'), prior=$('av711prioridad'), box=$('av711operativa');
-  if(!V){kn.innerHTML='<p class="empty">Este corte no trae las encuestas de vivienda 7.11.</p>';table.innerHTML='';$('r6').textContent='';box.hidden=true;return}
+  var V=D.viviendas_711, kn=$('k6'), table=$('tViv'), sel=$('av711aro'), prior=$('av711prioridad'), box=$('av711operativa'), chk=$('av711agrupar'), xls=$('av711xls');
+  if(!V){kn.innerHTML='<p class="empty">Este corte no trae las encuestas de vivienda 7.11.</p>';table.innerHTML='';$('r6').textContent='';box.hidden=true;if(chk)chk.disabled=true;if(xls){xls.disabled=true;xls.onclick=null}return}
   var R=V.revision, base=topeMunicipal711(V), rmap=new Map(), f=formatoActas711;
   function norm711(x){return buscarActas711(x).replace(/\s+/g,' ')}
   if(R&&Array.isArray(R.municipios))R.municipios.forEach(function(m){rmap.set(norm711(m.municipio),m)});
@@ -738,7 +774,7 @@ function viviendas(){
   function completo(k){return L.length&&L.every(function(m){return m[k]!=null})?suma(k):null}
   var C=base?{programadas:suma('prog'),ejecutadas:suma('enc'),contabilizadas:suma('meta'),excedentes:suma('extra'),pendientes:suma('pen')}:null;
   function tarjeta(x,label,sub){return '<div class="kpi"><div class="n">'+x+'</div><p>'+label+'</p>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
-  function celda(x){return '<td class="num">'+(x==null?'—':f(x))+'</td>'}
+  function celda(x,cls){return '<td class="num'+(cls?' '+cls:'')+'">'+(x==null?'—':f(x))+'</td>'}
   $('r6').textContent=(scope||'Todos los ARO')+' · '+L.length+' municipios · Avance con tope de 100 % por municipio. Censo es referencia.'+(R&&R.corte?' Revisión al '+R.corte+'.':'');
   kn.innerHTML=tarjeta(C?f(C.programadas):'—','Programadas')+
     tarjeta(f(suma('enc')),'Ejecutadas en SISA',C?f(C.excedentes)+' excedentes':'')+
@@ -765,17 +801,63 @@ function viviendas(){
   ordT(L,'tViv',{nombre:function(m){return m.nombre},prog:function(m){return s(m,'prog')},enc:function(m){return m.enc},
     extra:function(m){return s(m,'extra')},sin:function(m){return s(m,'sin')},elim:function(m){return s(m,'elim')},pen:function(m){return s(m,'pen')},
     vis:function(m){return s(m,'vis')},av:function(m){return m.av}});
-  var h='<thead><tr>'+th('tViv','nombre','Municipio')+th('tViv','prog','Programadas','num')+
-    th('tViv','enc','Ejecutadas en SISA','num')+th('tViv','extra','Excedente','num')+th('tViv','sin','Sin verificar','num')+th('tViv','elim','Eliminadas','num')+
-    th('tViv','pen','Pendiente','num')+th('tViv','vis','Censo','num')+th('tViv','av','% de avance')+'</tr></thead><tbody>';
-  L.forEach(function(m){h+='<tr><th scope="row">'+esc(m.nombre)+'</th>'+celda(m.prog)+celda(m.enc)+celda(m.extra)+celda(m.sin)+celda(m.elim)+
-    celda(m.pen)+celda(m.vis)+'<td>'+badgeMeta711(m.meta,m.prog,m.extra)+'</td></tr>'});
-  var fuera=!scope&&R&&R.totales&&completo('elim')!=null?numeroActas711(R.totales.eliminadas)-completo('elim'):0;
-  var nota='Excedente: ejecutadas en SISA por encima de la programación municipal. No aporta al porcentaje.'+
-    (fuera>0?' Revisión de actas incluye '+f(fuera)+' eliminadas adicionales fuera de este cuadro.':'');
-  table.innerHTML='<caption style="caption-side:bottom;text-align:left">'+esc(nota)+'</caption>'+h+'</tbody><tfoot><tr><th scope="row">Total</th>'+
-    celda(C?C.programadas:null)+celda(suma('enc'))+celda(C?C.excedentes:null)+celda(completo('sin'))+celda(completo('elim'))+celda(C?C.pendientes:null)+celda(completo('vis'))+
-    '<td>'+badgeMeta711(C?C.contabilizadas:null,C?C.programadas:null,C?C.excedentes:0)+'</td></tr></tfoot>';
+  var ordenarPor=TS.tViv;
+  function encab(clave,etiqueta,clase){
+    var activa=ordenarPor.k===clave,icono=activa?(ordenarPor.d>0?'▲':'▼'):'↕';
+    return '<th scope="col" class="sth '+(clase||'')+(activa?' on':'')+'" data-t="tViv" data-k="'+clave+'"'+
+      (activa?' aria-sort="'+(ordenarPor.d>0?'ascending':'descending')+'"':'')+
+      '><button type="button">'+etiqueta+' <span class="fl" aria-hidden="true">'+icono+'</span></button></th>';
+  }
+  var columnas=[['nombre','Municipio'],['prog','Programadas'],['enc','Ejecutadas en SISA'],['extra','Excedente'],['sin','Sin verificar'],
+    ['elim','Eliminadas'],['pen','Pendiente'],['vis','Censo'],['av','% de avance']];
+  var h='<thead><tr>'+columnas.map(function(c,i){return encab(c[0],c[1],i?'num':'')}).join('')+'</tr></thead>';
+  function datosFila(m){
+    return [m.nombre,m.prog,m.enc,m.extra,m.sin,m.elim,m.pen,m.vis,m.prog>0&&m.meta!=null?m.meta/m.prog:null];
+  }
+  var exportar=[columnas.map(function(c){return c[1]})];
+  function fila(m,i,clase){
+    var d=datosFila(m);exportar.push(d);
+    return '<tr class="'+(clase||('av711-municipio'+(i%2?' av711-par':'')))+'"><th scope="row">'+esc(d[0])+'</th>'+
+      d.slice(1,8).map(function(v,j){return celda(v,j===2&&v>0?'av711-exceso':'')}).join('')+
+      '<td class="av711-cumpl">'+badgeMeta711(m.meta,m.prog,m.extra)+'</td></tr>';
+  }
+  function sumaGrupo(filas,k){
+    return filas.reduce(function(n,m){return n+numeroActas711(m[k])},0);
+  }
+  function grupoCompleto(filas,k){
+    return filas.length&&filas.every(function(m){return m[k]!=null})?sumaGrupo(filas,k):null;
+  }
+  function totalFila(filas,label,clase){
+    return fila({nombre:label,prog:base?grupoCompleto(filas,'prog'):null,enc:sumaGrupo(filas,'enc'),
+      extra:base?grupoCompleto(filas,'extra'):null,sin:grupoCompleto(filas,'sin'),elim:grupoCompleto(filas,'elim'),
+      pen:base?grupoCompleto(filas,'pen'):null,vis:grupoCompleto(filas,'vis'),meta:base?grupoCompleto(filas,'meta'):null},0,clase);
+  }
+  var nombreARO={'ARO Cartago':'ARO Norte Cartago','ARO Tuluá':'ARO Centro Tuluá','ARO Cali':'ARO Sur Cali','Sin ARO':'Sin ARO asignada'};
+  var grupos=Object.keys(nombreARO).map(function(a){return [a,L.filter(function(m){return m.aro===a})]}).filter(function(x){return x[1].length});
+  var agrupar=chk&&chk.checked&&grupos.length>1&&grupos.some(function(g){return g[0]!=='Sin ARO'});
+  if(chk){
+    chk.disabled=grupos.length<2;
+    chk.onchange=viviendas;
+  }
+  var notaOrden=$('av711orden');
+  if(notaOrden)notaOrden.textContent=agrupar?'Los encabezados ordenan los municipios dentro de cada ARO.':'Los encabezados ordenan toda la lista visible.';
+  var cuerpo=agrupar?grupos.map(function(g){
+    var filas=g[1],a=nombreARO[g[0]];
+    exportar.push([a]);
+    return '<tbody><tr class="av711-grupo"><th scope="rowgroup" colspan="9">'+esc(a)+'<small>'+filas.length+' municipios</small></th></tr>'+
+      filas.map(function(m,i){return fila(m,i)}).join('')+totalFila(filas,'Subtotal '+a,'av711-subtotal')+'</tbody>';
+  }).join(''):'<tbody>'+L.map(function(m,i){return fila(m,i)}).join('')+'</tbody>';
+  var total=scope?'Total '+nombreARO[scope]:'Total general';
+  table.innerHTML=h+cuerpo+'<tfoot>'+totalFila(L,total,'av711-total')+'</tfoot>';
+  if(xls){
+    xls.disabled=!L.length;
+    xls.onclick=function(){
+      var corte=String(D.meta&&D.meta.corte||'actual').replace(/[^0-9A-Za-z-]+/g,'_');
+      var aro=scope?'_'+scope.replace(/[^0-9A-Za-z-]+/g,'_'):'';
+      descargar(xlsx([{n:'Avance Viviendas 7.11',r:exportar,w:[30,16,22,14,16,14,14,12,16],pct:[8],pctDec:true}]),
+        'PAER_Viviendas_711_Avance'+aro+'_corte_'+corte+'.xlsx');
+    };
+  }
 }
 function initCenso(){
   var C=D.censo||[],F=D.fuera_censo||[];
@@ -836,7 +918,7 @@ function hoja(h){var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><
   h.r.forEach(function(r,ri){x+='<row r="'+(ri+1)+'">';r.forEach(function(v,ci){var ref=col(ci)+(ri+1);
     if(ri===0)x+='<c r="'+ref+'" t="inlineStr" s="1"><is><t>'+xe(v)+'</t></is></c>';
     else if(v&&typeof v==='object')x+='<c r="'+ref+'" t="str" s="3"><f>HYPERLINK("'+xe(v.url).replace(/&quot;/g,'')+'","'+xe(v.t)+'")</f><v>'+xe(v.t)+'</v></c>';
-    else if(typeof v==='number')x+='<c r="'+ref+'"'+(h.pct.indexOf(ci)>-1?' s="2"':'')+'><v>'+v+'</v></c>';
+    else if(typeof v==='number')x+='<c r="'+ref+'"'+(h.pct.indexOf(ci)>-1?(h.pctDec?' s="4"':' s="2"'):'')+'><v>'+v+'</v></c>';
     else if(v!==''&&v!=null)x+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'});x+='</row>'});
   return x+'</sheetData><autoFilter ref="A1:'+col(h.r[0].length-1)+h.r.length+'"/></worksheet>'}
 function xlsx(H){
@@ -844,7 +926,7 @@ function xlsx(H){
     '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
     'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+H.map(function(h,i){return '<sheet name="'+xe(h.n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets><definedNames>'+H.map(function(h,i){return '<definedName name="_xlnm._FilterDatabase" localSheetId="'+i+'" hidden="1">\''+xe(h.n)+'\'!$A$1:$'+col(h.r[0].length-1)+'$'+h.r.length+'</definedName>'}).join('')+'</definedNames></workbook>',
     'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+H.map(function(h,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(H.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
-    'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E79"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'};
+    'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E79"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'};
   H.forEach(function(h,i){f['xl/worksheets/sheet'+(i+1)+'.xml']=hoja(h)});
   return new Blob([zip(f)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
@@ -941,7 +1023,7 @@ function municipios(){
 var TS={tMun:{k:'av',d:1},tDet:{k:'',d:1},tViv:{k:'enc',d:-1}};
 function th(t,k,label,cls){var o=TS[t],on=o.k===k;return '<th class="sth '+(cls||'')+(on?' on':'')+'" data-t="'+t+'" data-k="'+k+'" title="Ordenar por '+label.toLowerCase()+'">'+label+' <span class="fl">'+(on?(o.d>0?'▲':'▼'):'↕')+'</span></th>'}
 function ordT(L,t,V){var o=TS[t];if(!o.k||!V[o.k])return L;var f=V[o.k];return L.sort(function(a,b){var x=f(a),y=f(b),c=typeof x==='string'?x.localeCompare(y,'es'):x-y;return c*o.d||b.prog-a.prog})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('th.sth');if(!b)return;var t=b.getAttribute('data-t'),k=b.getAttribute('data-k'),o=TS[t];if(o.k===k)o.d=-o.d;else{o.k=k;o.d=1}(t==='tMun'?tablaMun:t==='tViv'?viviendas:detalle)()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('th.sth');if(!b)return;var t=b.getAttribute('data-t'),k=b.getAttribute('data-k'),o=TS[t];if(o.k===k)o.d=-o.d;else{o.k=k;o.d=1}(t==='tMun'?tablaMun:t==='tViv'?viviendas:detalle)();if(t==='tViv'){var siguiente=$('tViv').querySelector('th[data-k="'+k+'"] button');if(siguiente)siguiente.focus()}});
 function tablaMun(){
   var L=municipios().sort(function(a,b){return a.av-b.av||b.prog-a.prog});
   ordT(L,'tMun',{nombre:function(m){return m.nombre},prog:function(m){return m.prog},ej:function(m){return m.evid+m.dig},dig:function(m){return m.dig},av:function(m){return m.prog?m.av:-1}});
