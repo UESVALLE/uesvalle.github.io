@@ -406,13 +406,13 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       <label>Profesional<select id="cProf"></select></label>
       <label>Actividad<select id="cAct"></select></label>
       <label>Sistema<input type="text" id="cTxt" placeholder="Buscar"></label>
-      <label>Soporte<select id="cSoporte"><option value="">Todos</option><option value="si">PDF enlazado</option><option value="rv">PDF por revisar</option><option value="sd">Digitada, sin PDF enlazado</option><option value="app">Aplicativo, no requiere acta</option><option value="sr">Registro sin PDF ni digitación</option><option value="no">Pendiente</option></select></label>
+      <label>Soporte<select id="cSoporte"><option value="">Todos</option><option value="si">PDF enlazado</option><option value="rv">PDF por revisar</option><option value="sd">Digitada, sin PDF enlazado</option><option value="app">Registro digital, no requiere acta (7.5 y 7.9)</option><option value="sr">Registro sin PDF ni digitación</option><option value="no">Pendiente</option></select></label>
       <label>Orden<select id="cOrd"><option value="nom">Municipio (A–Z)</option><option value="mas">Más cumplido primero</option><option value="menos">Menos cumplido primero</option></select></label><label class="chk"><input type="checkbox" id="cPen"> Solo pendientes</label><button type="button" class="xl" id="cXls" title="Descarga en Excel lo que muestran los filtros">Exportar a Excel</button></div>
       <div class="legend" id="cSoporteLeyenda" aria-label="Filtros por estado del soporte">
         <button type="button" class="ac si" data-soporte="si" aria-pressed="false">✔ PDF enlazado</button>
         <button type="button" class="ac rv" data-soporte="rv" aria-pressed="false">⚠ PDF por revisar</button>
         <button type="button" class="ac sd" data-soporte="sd" aria-pressed="false" title="Digitada en SISA, sin PDF enlazado">◆ SISA sin PDF</button>
-        <button type="button" class="ac app" data-soporte="app" aria-pressed="false" title="Educación 7.5: registro en aplicativo, no requiere acta">▣ Aplicativo · no requiere acta</button>
+        <button type="button" class="ac app" data-soporte="app" aria-pressed="false" title="Educación 7.5 se registra en aplicativo; 7.9 se acredita con el registro en SISA. Ninguna requiere acta.">▣ Digital · no requiere acta</button>
         <button type="button" class="ac sr" data-soporte="sr" aria-pressed="false" title="Registro sin PDF enlazado ni digitación confirmada">◈ Registro sin PDF</button>
         <button type="button" class="ac no" data-soporte="no" aria-pressed="false">○ Pendiente</button>
         <span><span class="ac ft">Fotos</span> Registro fotográfico</span>
@@ -526,7 +526,7 @@ function urlDrive(u){return /^https:\/\/drive\.google\.com\//.test(String(u||'')
 function casillas(o){var s=[o.act];if(o.act==='7.2'||o.actas.some(function(a){return a.act==='7.6'}))s.push('7.6');o.actas.forEach(function(a){if(s.indexOf(a.act)<0)s.push(a.act)});return s}
 function avanceObj(o){var c=casillas(o),h=c.filter(function(x){return o.actas.some(function(a){return a.act===x})}).length;return c.length?h/c.length:0}
 function pendiente(o){return casillas(o).some(function(c){return !o.actas.some(function(a){return a.act===c})})}
-function porAplicativo(a){return !!a&&a.act==='7.5'}
+function porAplicativo(a){return !!a&&(a.act==='7.5'||a.act==='7.9')}
 function conPdfActa(a){return !!(a&&!porAplicativo(a)&&urlDrive(a.url))}
 function tipoSoporteActa(a){
   if(!a)return 'no';
@@ -534,11 +534,11 @@ function tipoSoporteActa(a){
   if(conPdfActa(a))return a.nota?'rv':'si';
   return a.estado==='DIGITADA'?'sd':'sr';
 }
-function estadoSoporteActa(a){return {no:'Pendiente',app:'Aplicativo (no requiere acta)',rv:'PDF enlazado - por revisar',si:'PDF enlazado',sd:'Digitada en SISA - sin PDF enlazado',sr:'Registro - sin PDF enlazado'}[tipoSoporteActa(a)]}
+function estadoSoporteActa(a){if(a&&a.act==='7.9')return a.estado==='DIGITADA'?'Registro digital en SISA (no requiere acta)':'Registro digital 7.9 (sin digitación confirmada)';return {no:'Pendiente',app:'Aplicativo (no requiere acta)',rv:'PDF enlazado - por revisar',si:'PDF enlazado',sd:'Digitada en SISA - sin PDF enlazado',sr:'Registro - sin PDF enlazado'}[tipoSoporteActa(a)]}
 function pastilla(a){
   var cls=tipoSoporteActa(a),u=conPdfActa(a)?urlDrive(a.url):'',dig=a.estado==='DIGITADA',ic={rv:'⚠',si:'✔',sd:'◆',sr:'◈',app:'▣'}[cls],
-    t=(a.act+' · '+nombreAct(a.act)+'\n'+(cls==='app'?'Consecutivo ':'Acta ')+a.acta+' · '+a.fecha+'\n'+estadoSoporteActa(a)+(a.nota?'\n'+a.nota:'')+(u?'\nAbrir el PDF en Google Drive':'')),
-    txt=ic+' '+esc(a.act)+' · '+esc(a.acta)+(cls==='app'?' <span class="x">APP</span>':(u?' <span class="x">PDF</span>':'')+(dig?' <span class="x">SISA</span>':''));
+    t=(a.act+' · '+nombreAct(a.act)+'\n'+(cls==='app'?'Consecutivo ':'Acta ')+(a.acta||'No aplica')+' · '+a.fecha+'\n'+estadoSoporteActa(a)+(a.nota?'\n'+a.nota:'')+(u?'\nAbrir el PDF en Google Drive':'')),
+    txt=ic+' '+esc(a.act)+' · '+esc(a.acta)+(cls==='app'?(a.act==='7.9'?' <span class="x">SISA digital</span>':' <span class="x">APP</span>'):(u?' <span class="x">PDF</span>':'')+(dig?' <span class="x">SISA</span>':''));
   return u?'<a class="ac '+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(t)+'">'+txt+'</a>':'<span class="ac '+cls+'" title="'+esc(t)+'">'+txt+'</span>';
 }
 function casillasSoporte(o,ac,soporte){
