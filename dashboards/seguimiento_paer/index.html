@@ -130,7 +130,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.fa{font-weig
 .sl{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .ac{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;border:1px solid transparent}
 .ac.si{background:#dff1ea;color:#1d6b52}.ac.rv{background:#fdf0d5;color:#8a5d06}.ac.no{background:#fff;border-color:var(--line);color:var(--ink3);font-weight:500}.ac.ft{background:#dcebf8;color:#1b5a8f}
-.ac.sd{background:#eee5fb;color:#593687;border-color:#d8c9ef}.ac.sr{background:#eef2f6;color:#44566e;border-color:#d6e0ea}
+.ac.sd{background:#eee5fb;color:#593687;border-color:#d8c9ef}.ac.sr{background:#eef2f6;color:#44566e;border-color:#d6e0ea}.ac.app{background:#245185;color:#fff;border-color:#245185}
+#cSoporteLeyenda button.ac{font-family:inherit;cursor:pointer;line-height:inherit}#cSoporteLeyenda button[aria-pressed=true]{outline:2px solid #225579;outline-offset:2px}#cSoporteLeyenda button:focus-visible{outline:2px solid #225579;outline-offset:3px}
 a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 #cen{max-height:620px}
 .xl{align-self:flex-end;border:1px solid #1d6b52;background:#1d6b52;color:#fff;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer}.xl:hover{background:#17573f}
@@ -405,8 +406,17 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       <label>Profesional<select id="cProf"></select></label>
       <label>Actividad<select id="cAct"></select></label>
       <label>Sistema<input type="text" id="cTxt" placeholder="Buscar"></label>
+      <label>Soporte<select id="cSoporte"><option value="">Todos</option><option value="si">PDF enlazado</option><option value="rv">PDF por revisar</option><option value="sd">Digitada, sin PDF enlazado</option><option value="app">Aplicativo, no requiere acta</option><option value="sr">Registro sin PDF ni digitación</option><option value="no">Pendiente</option></select></label>
       <label>Orden<select id="cOrd"><option value="nom">Municipio (A–Z)</option><option value="mas">Más cumplido primero</option><option value="menos">Menos cumplido primero</option></select></label><label class="chk"><input type="checkbox" id="cPen"> Solo pendientes</label><button type="button" class="xl" id="cXls" title="Descarga en Excel lo que muestran los filtros">Exportar a Excel</button></div>
-      <div class="legend"><span><span class="ac si">✔ PDF</span> PDF enlazado en Drive</span><span><span class="ac rv">⚠ PDF</span> PDF enlazado, revisar nota</span><span><span class="ac sd">◆ SISA</span> Digitada, sin PDF enlazado</span><span><span class="ac sr">◈ Registro</span> Sin PDF enlazado ni digitación confirmada</span><span><span class="ac no">○ 7.6</span> Pendiente</span><span><span class="ac ft">Fotos</span> Registro fotográfico</span></div>
+      <div class="legend" id="cSoporteLeyenda" aria-label="Filtros por estado del soporte">
+        <button type="button" class="ac si" data-soporte="si" aria-pressed="false">✔ PDF enlazado</button>
+        <button type="button" class="ac rv" data-soporte="rv" aria-pressed="false">⚠ PDF por revisar</button>
+        <button type="button" class="ac sd" data-soporte="sd" aria-pressed="false" title="Digitada en SISA, sin PDF enlazado">◆ SISA sin PDF</button>
+        <button type="button" class="ac app" data-soporte="app" aria-pressed="false" title="Educación 7.5: registro en aplicativo, no requiere acta">▣ Aplicativo · no requiere acta</button>
+        <button type="button" class="ac sr" data-soporte="sr" aria-pressed="false" title="Registro sin PDF enlazado ni digitación confirmada">◈ Registro sin PDF</button>
+        <button type="button" class="ac no" data-soporte="no" aria-pressed="false">○ Pendiente</button>
+        <span><span class="ac ft">Fotos</span> Registro fotográfico</span>
+      </div>
       <div class="scroll" id="cen"></div>
     </div></section>
 
@@ -516,16 +526,30 @@ function urlDrive(u){return /^https:\/\/drive\.google\.com\//.test(String(u||'')
 function casillas(o){var s=[o.act];if(o.act==='7.2'||o.actas.some(function(a){return a.act==='7.6'}))s.push('7.6');o.actas.forEach(function(a){if(s.indexOf(a.act)<0)s.push(a.act)});return s}
 function avanceObj(o){var c=casillas(o),h=c.filter(function(x){return o.actas.some(function(a){return a.act===x})}).length;return c.length?h/c.length:0}
 function pendiente(o){return casillas(o).some(function(c){return !o.actas.some(function(a){return a.act===c})})}
-function conPdfActa(a){return !!(a&&urlDrive(a.url))}
-function estadoSoporteActa(a){
-  if(!a)return 'Pendiente';
-  if(conPdfActa(a))return a.nota?'PDF enlazado - por revisar':'PDF enlazado';
-  return a.estado==='DIGITADA'?'Digitada en SISA - sin PDF enlazado':'Registro - sin PDF enlazado';
+function porAplicativo(a){return !!a&&a.act==='7.5'}
+function conPdfActa(a){return !!(a&&!porAplicativo(a)&&urlDrive(a.url))}
+function tipoSoporteActa(a){
+  if(!a)return 'no';
+  if(porAplicativo(a))return 'app';
+  if(conPdfActa(a))return a.nota?'rv':'si';
+  return a.estado==='DIGITADA'?'sd':'sr';
 }
-function pastilla(a){var u=urlDrive(a.url),dig=a.estado==='DIGITADA',cls=u?(a.nota?'rv':'si'):(dig?'sd':'sr'),ic=u?(a.nota?'⚠':'✔'):(dig?'◆':'◈'),
-    t=(a.act+' · '+nombreAct(a.act)+'\nActa '+a.acta+' · '+a.fecha+'\n'+estadoSoporteActa(a)+(a.nota?'\n'+a.nota:'')+(u?'\nAbrir el PDF en Google Drive':'')),
-    txt=ic+' '+esc(a.act)+' · '+esc(a.acta)+(u?' <span class="x">PDF</span>':'')+(dig?' <span class="x">SISA</span>':'');
-  return u?'<a class="ac '+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(t)+'">'+txt+'</a>':'<span class="ac '+cls+'" title="'+esc(t)+'">'+txt+'</span>'}
+function estadoSoporteActa(a){return {no:'Pendiente',app:'Aplicativo (no requiere acta)',rv:'PDF enlazado - por revisar',si:'PDF enlazado',sd:'Digitada en SISA - sin PDF enlazado',sr:'Registro - sin PDF enlazado'}[tipoSoporteActa(a)]}
+function pastilla(a){
+  var cls=tipoSoporteActa(a),u=conPdfActa(a)?urlDrive(a.url):'',dig=a.estado==='DIGITADA',ic={rv:'⚠',si:'✔',sd:'◆',sr:'◈',app:'▣'}[cls],
+    t=(a.act+' · '+nombreAct(a.act)+'\n'+(cls==='app'?'Consecutivo ':'Acta ')+a.acta+' · '+a.fecha+'\n'+estadoSoporteActa(a)+(a.nota?'\n'+a.nota:'')+(u?'\nAbrir el PDF en Google Drive':'')),
+    txt=ic+' '+esc(a.act)+' · '+esc(a.acta)+(cls==='app'?' <span class="x">APP</span>':(u?' <span class="x">PDF</span>':'')+(dig?' <span class="x">SISA</span>':''));
+  return u?'<a class="ac '+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(t)+'">'+txt+'</a>':'<span class="ac '+cls+'" title="'+esc(t)+'">'+txt+'</span>';
+}
+function casillasSoporte(o,ac,soporte){
+  return casillas(o).reduce(function(filas,c){
+    if(ac&&c!==ac)return filas;
+    var A=o.actas.filter(function(a){return a.act===c});
+    if(!A.length)A=[null];
+    A.forEach(function(a){if(!soporte||tipoSoporteActa(a)===soporte)filas.push({act:c,a:a})});
+    return filas;
+  },[]);
+}
 function fotos(L){var u='';L.some(function(a){u=urlDrive(a.fotos);return !!u});return u?'<a class="ac ft" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="Registro fotográfico en Google Drive">Fotos</a>':''}
 // ---- Municipio × actividad: celda = ejecutadas / programadas por municipio (7.3 y 7.4 van por jurisdicción) ----
 var MX={m:'o'};
@@ -906,47 +930,56 @@ function initCenso(){
   $('cMun').innerHTML='<option value="">Todos</option>'+Object.keys(M).sort(function(a,b){return String(M[a]).localeCompare(String(M[b]),'es')}).map(function(k){return '<option value="'+esc(k)+'">'+esc(M[k])+'</option>'}).join('');
   $('cProf').innerHTML='<option value="">Todos</option>'+Object.keys(P).filter(function(k){return k&&P[k]}).sort(function(a,b){return String(P[a]).localeCompare(String(P[b]),'es')}).map(function(k){return '<option value="'+esc(k)+'">'+esc(P[k])+'</option>'}).join('');
   $('cAct').innerHTML='<option value="">Todas</option>'+Object.keys(A).sort(function(a,b){return actNum(a)-actNum(b)}).map(function(a){return '<option>'+esc(a)+'</option>'}).join('');
-  ['cMun','cProf','cAct','cPen','cOrd'].forEach(function(i){$(i).onchange=censo});$('cTxt').oninput=censo;$('cXls').onclick=exportarCenso;censo();
+  ['cMun','cProf','cAct','cPen','cOrd','cSoporte'].forEach(function(i){$(i).onchange=censo});
+  Array.prototype.forEach.call($('cSoporteLeyenda').querySelectorAll('button[data-soporte]'),function(b){b.onclick=function(){
+    var filtro=$('cSoporte'),nuevo=b.getAttribute('data-soporte');
+    filtro.value=filtro.value===nuevo?'':nuevo;censo();
+  }});
+  $('cTxt').oninput=censo;$('cXls').onclick=exportarCenso;censo();
 }
 function censo(){
-  var mk=$('cMun').value,pid=$('cProf').value,ac=$('cAct').value,q=norm($('cTxt').value),pen=$('cPen').checked;
-  var C=(D.censo||[]).filter(function(o){return(!mk||o.mk===mk)&&(!pid||o.pid===pid)&&(!ac||casillas(o).indexOf(ac)>-1)&&(!q||norm(o.nombre+' '+o.loc).indexOf(q)>-1)&&(!pen||pendiente(o))});
-  var F=pen?[]:(D.fuera_censo||[]).filter(function(g){return(!mk||g.mk===mk)&&(!pid||g.actas.some(function(a){return a.pid===pid}))&&(!ac||g.actas.some(function(a){return a.act===ac}))&&(!q||norm(g.nombre).indexOf(q)>-1)});
-  var todos=D.censo||[],con=todos.filter(function(o){return o.actas.some(conPdfActa)}).length,nAF=(D.fuera_censo||[]).reduce(function(s,g){return s+g.actas.length},0);
-  $('r5').textContent=con+' de '+todos.length+' objetos del censo con al menos un PDF enlazado'+(nAF?' · '+nAF+' registros fuera del censo':'')+' · '+C.length+' según los filtros.';
-  var G={},orden=[];C.forEach(function(o){if(!G[o.mk]){G[o.mk]=[];orden.push(o.mk)}G[o.mk].push(o)});
+  var mk=$('cMun').value,pid=$('cProf').value,ac=$('cAct').value,q=norm($('cTxt').value),pen=$('cPen').checked,soporte=$('cSoporte').value;
+  Array.prototype.forEach.call($('cSoporteLeyenda').querySelectorAll('button[data-soporte]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-soporte')===soporte))});
+  var C=(D.censo||[]).filter(function(o){return(!mk||o.mk===mk)&&(!pid||o.pid===pid)&&(!q||norm(o.nombre+' '+o.loc).indexOf(q)>-1)&&(!pen||pendiente(o))})
+    .map(function(o){return {o:o,filas:casillasSoporte(o,ac,soporte)}}).filter(function(x){return x.filas.length>0});
+  var F=pen?[]:(D.fuera_censo||[]).filter(function(g){return(!mk||g.mk===mk)&&(!q||norm(g.nombre).indexOf(q)>-1)})
+    .map(function(g){return {g:g,actas:g.actas.filter(function(a){return(!pid||a.pid===pid)&&(!ac||a.act===ac)&&(!soporte||tipoSoporteActa(a)===soporte)})}})
+    .filter(function(x){return x.actas.length>0});
+  var todos=D.censo||[],con=todos.filter(function(o){return o.actas.some(conPdfActa)}).length,nAF=F.reduce(function(s,x){return s+x.actas.length},0);
+  $('r5').textContent=con+' de '+todos.length+' objetos del censo con al menos un PDF enlazado · '+C.length+' objetos y '+nAF+' registros fuera del censo según filtros.';
+  var G=Object.create(null),orden=[];C.forEach(function(x){var mk0=x.o.mk;if(!G[mk0]){G[mk0]=[];orden.push(mk0)}G[mk0].push(x)});
   var ord=$('cOrd').value,sg=ord==='mas'?-1:1;
-  function avG(k){var L=G[k];return L.length?L.filter(function(o){return o.actas.some(conPdfActa)}).length/L.length:0}
-  orden.sort(function(a,b){var c=ord==='nom'?0:sg*(avG(a)-avG(b));return c||String(G[a][0].mun).localeCompare(String(G[b][0].mun),'es')});
+  function conPdf(x){return x.filas.some(function(f){return conPdfActa(f.a)})}
+  function avG(k){var L=G[k];return L.length?L.filter(conPdf).length/L.length:0}
+  orden.sort(function(a,b){var c=ord==='nom'?0:sg*(avG(a)-avG(b));return c||String(G[a][0].o.mun).localeCompare(String(G[b][0].o.mun),'es')});
   var h='';
-  orden.forEach(function(k){var L=G[k].sort(function(a,b){return (ord==='nom'?0:sg*(avanceObj(a)-avanceObj(b)))||actNum(a.act)-actNum(b.act)||a.nombre.localeCompare(b.nombre,'es')});
-    var profs={};L.forEach(function(o){var n=profNom(o.pid,o.prof);if(n)profs[n]=1});var hechos=L.filter(function(o){return o.actas.some(conPdfActa)}).length;
-    h+='<div class="cg">'+esc(L[0].mun)+'<span>'+esc(Object.keys(profs).join(', '))+' · '+hechos+' de '+L.length+' con PDF enlazado ('+pct(hechos,L.length)+' %)</span></div>';
-    L.forEach(function(o){var porAct={};o.actas.forEach(function(a){(porAct[a.act]=porAct[a.act]||[]).push(a)});
-      var sl=casillas(o).map(function(c){return porAct[c]?porAct[c].map(pastilla).join(''):'<span class="ac no" title="'+esc(c+' · '+nombreAct(c)+'\nSin acta todavía')+'">○ '+esc(c)+'</span>'}).join('')+fotos(o.actas);
+  orden.forEach(function(k){var L=G[k].sort(function(a,b){return (ord==='nom'?0:sg*(Number(conPdf(a))-Number(conPdf(b))))||actNum(a.o.act)-actNum(b.o.act)||a.o.nombre.localeCompare(b.o.nombre,'es')});
+    var profs={};L.forEach(function(x){var o=x.o,n=profNom(o.pid,o.prof);if(n)profs[n]=1});var hechos=L.filter(conPdf).length;
+    h+='<div class="cg">'+esc(L[0].o.mun)+'<span>'+esc(Object.keys(profs).join(', '))+' · '+hechos+' de '+L.length+' con PDF enlazado ('+pct(hechos,L.length)+' %)</span></div>';
+    L.forEach(function(x){var o=x.o,sl=x.filas.map(function(f){return f.a?pastilla(f.a):'<span class="ac no" title="'+esc(f.act+' · '+nombreAct(f.act)+'\nSin acta todavía')+'">○ '+esc(f.act)+'</span>'}).join('')+fotos(x.filas.map(function(f){return f.a}).filter(Boolean));
       h+='<div class="co"><div class="on">'+esc(o.nombre||o.id)+'<small>'+esc(o.act+' · '+nombreAct(o.act))+(o.loc&&o.loc!=='Sin Dato'?' · '+esc(o.loc):'')+'</small></div><div class="sl">'+sl+'</div></div>'});
   });
-  if(F.length){h+='<div class="cg">Fuera del censo<span>7.8 no tiene censo · acueductos no censados</span></div>';
-    F.forEach(function(g){h+='<div class="co"><div class="on">'+esc(g.nombre)+'<small>'+esc(g.mun+' · '+g.motivo)+'</small></div><div class="sl">'+g.actas.map(pastilla).join('')+fotos(g.actas)+'</div></div>'})}
-  $('cen').innerHTML=h||'<p class="empty">Sin objetos para este filtro.</p>';
+  if(F.length){h+='<div class="cg">Fuera del censo<span>Registros que no enlazan a un objeto del censo</span></div>';
+    F.forEach(function(x){var g=x.g;h+='<div class="co"><div class="on">'+esc(g.nombre)+'<small>'+esc(g.mun+' · '+g.motivo)+'</small></div><div class="sl">'+x.actas.map(pastilla).join('')+fotos(x.actas)+'</div></div>'})}
+  $('cen').innerHTML=h||'<p class="empty">Sin resultados para estos filtros.</p>';
   VISTA={orden:orden,G:G,F:F};
 }
 var VISTA=null;
-// ---- Exportar a Excel (.xlsx propio, sin librerías externas) ----
 function exportarCenso(){
   if(!VISTA)return;
-  var filas=[['Municipio','Profesional','Código objeto','Sistema / establecimiento','Localidades','Zona','Actividad','Nombre de la actividad','Estado','N.º acta','Fecha visita','Estado SISA','Nota','Acta (Drive)','Fotos (Drive)']];
-  var res=[['Municipio','Profesional','Objetos del censo','Con al menos un PDF enlazado','% con PDF enlazado','Casillas','Casillas con PDF enlazado','% casillas']];
-  function fila(mun,prof,id,nom,loc,zona,c,a){var u=a?urlDrive(a.url):'',f=a?urlDrive(a.fotos):'';
+  var filas=[['Municipio','Profesional','Código objeto','Sistema / establecimiento','Localidades','Zona','Actividad','Nombre de la actividad','Estado del soporte','N.º acta o consecutivo','Fecha visita','Estado SISA','Nota','Acta (Drive)','Fotos (Drive)']];
+  var res=[['Municipio','Profesional','Objetos del censo filtrados','Con al menos un PDF enlazado','% con PDF enlazado','Casillas filtradas','Casillas con PDF enlazado','% casillas']];
+  function fila(mun,prof,id,nom,loc,zona,c,a){var u=conPdfActa(a)?urlDrive(a.url):'',f=a?urlDrive(a.fotos):'';
     filas.push([mun,prof,id,nom,loc,zona,c,nombreAct(c),estadoSoporteActa(a),a?a.acta:'',a?a.fecha:'',a?(a.estado==='DIGITADA'?'Digitada':'Sin digitar'):'',a?a.nota:'',u?{url:u,t:'Abrir PDF'}:'',f?{url:f,t:'Ver fotos'}:''])}
-  VISTA.orden.forEach(function(k){var L=VISTA.G[k],cas=0,con=0,hechos=0,prof=profNom(L[0].pid,L[0].prof);
-    L.forEach(function(o){var p=profNom(o.pid,o.prof);if(o.actas.some(conPdfActa))hechos++;
-      casillas(o).forEach(function(c){var A=o.actas.filter(function(a){return a.act===c});cas++;if(A.some(conPdfActa))con++;
-        if(A.length)A.forEach(function(a){fila(o.mun,p,o.id,o.nombre,o.loc,o.zona,c,a)});else fila(o.mun,p,o.id,o.nombre,o.loc,o.zona,c,null)})});
-    res.push([L[0].mun,prof,L.length,hechos,L.length?hechos/L.length:0,cas,con,cas?con/cas:0])});
-  VISTA.F.forEach(function(g){g.actas.forEach(function(a){fila(g.mun,profNom(a.pid,a.prof),'(fuera del censo)',g.nombre,g.motivo,'',a.act,a)})});
-  var nombre='PAER_censo_soportes_corte_'+D.meta.corte+'.xlsx';
-  descargar(xlsx([{n:'Censo y soportes',r:filas,w:[16,22,13,52,34,9,9,44,20,13,12,12,30,13,12],pct:[]},{n:'Resumen municipio',r:res,w:[18,24,12,14,10,10,12,11],pct:[4,7]}]),nombre);
+  VISTA.orden.forEach(function(k){var L=VISTA.G[k],cas=0,con=0,hechos=0,prof=profNom(L[0].o.pid,L[0].o.prof);
+    L.forEach(function(x){var o=x.o,p=profNom(o.pid,o.prof),slots=Object.create(null);
+      x.filas.forEach(function(f){slots[f.act]=!!slots[f.act]||conPdfActa(f.a);fila(o.mun,p,o.id,o.nombre,o.loc,o.zona,f.act,f.a)});
+      var ss=Object.keys(slots);cas+=ss.length;con+=ss.filter(function(c){return slots[c]}).length;if(ss.some(function(c){return slots[c]}))hechos++;
+    });
+    res.push([L[0].o.mun,prof,L.length,hechos,L.length?hechos/L.length:0,cas,con,cas?con/cas:0]);
+  });
+  VISTA.F.forEach(function(x){var g=x.g;x.actas.forEach(function(a){fila(g.mun,profNom(a.pid,a.prof),'(fuera del censo)',g.nombre,g.motivo,'',a.act,a)})});
+  descargar(xlsx([{n:'Censo y soportes',r:filas,w:[16,22,13,52,34,9,9,44,35,23,12,12,30,13,12],pct:[]},{n:'Resumen municipio',r:res,w:[18,24,18,20,16,15,20,11],pct:[4,7]}]),'PAER_censo_soportes_corte_'+D.meta.corte+'.xlsx');
 }
 function descargar(blob,nombre){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
 function xe(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
