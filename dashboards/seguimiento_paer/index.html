@@ -256,6 +256,10 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
   #bAct .chip{padding-inline:3px;max-width:100%;white-space:normal}
 }
 
+/* Separa el resumen y reserva el fondo para la fila de totales. */
+#tMx tr > :nth-last-child(3){border-left:1px solid #cbd5e1;padding-left:10px}
+#tMx tr.tot > td{background:#e2e8f0;font-weight:700}
+#tMx tr.tot .mc,#tMx td:last-child .mc{font-weight:700}
 </style>
 </head>
 <body>
@@ -599,33 +603,49 @@ function datosMatriz(){
       else{k='~JURIS';nom='Jurisdicción (sin municipio)';if(aro&&norm(aro).indexOf(norm(r.aro))<0)return}
     }else{var ra=/aro/i.test(r.aro||'')?aroLimpio(r.aro):(PROF[r.pid]||{}).aro;if(aro&&ra!==aro)return}
     var m=M[k]=M[k]||{mk:k,mun:nom,esp:k.charAt(0)==='~',ex:ex,c:{}},c=m.c[r.act]=m.c[r.act]||{p:0,e:0,d:0};c.p+=r.prog;c.e+=r.evid;c.d+=r.dig});
-  var L=Object.keys(M).map(function(k){var m=M[k],p=0,h=0;A.forEach(function(a){var c=m.c[a];if(c){p+=c.p;h+=MX.m==='o'?c.d:c.e+c.d}});m.p=p;m.h=h;m.av=p?h/p:0;return m});
+  var L=Object.keys(M).map(function(k){
+    var m=M[k];m.p=0;m.h=0;m.cuenta=0;m.faltan=0;m.excedente=0;
+    A.forEach(function(a){var c=m.c[a];if(!c)return;
+      var h=ejecutadasMatriz(c);
+      c.cuenta=Math.min(c.p,h);c.faltan=c.p-c.cuenta;c.excedente=h-c.cuenta;
+      m.p+=c.p;m.h+=h;m.cuenta+=c.cuenta;m.faltan+=c.faltan;m.excedente+=c.excedente;
+    });m.av=m.p?m.cuenta/m.p:0;return m;
+  });
   return {A:A,L:L,aro:aro};
 }
+function ejecutadasMatriz(c){return MX.m==='o'?c.d:c.e+c.d}
+function porcentajeMatriz(c,p){return (c<p?Math.min(99.9,Math.round(1000*c/p)/10):100).toLocaleString('es-CO')+' %'}
+function cmpMatriz(a,b){
+  var o=$('xOrd').value;
+  if(a.esp!==b.esp)return a.esp?1:-1;
+  if(a.esp)return a.mk.localeCompare(b.mk);
+  return (o==='nom'?0:((o==='asc'?a.av-b.av:b.av-a.av)||b.p-a.p))||a.mun.localeCompare(b.mun,'es');
+}
 function matriz(){
-  var X=datosMatriz(),A=X.A,L=X.L,o=$('xOrd').value,ofi=MX.m==='o';
-  L.sort(function(a,b){if(a.esp!==b.esp)return a.esp?1:-1;if(a.esp)return a.mk.localeCompare(b.mk);return o==='nom'?a.mun.localeCompare(b.mun,'es'):((o==='asc'?a.av-b.av:b.av-a.av)||b.p-a.p)});
-  function hh(c){return ofi?c.d:c.e+c.d}
+  var X=datosMatriz(),A=X.A,L=X.L,ofi=MX.m==='o';
+  L.sort(cmpMatriz);
+  function resumen(m){return '<td>'+(m.faltan?'<strong>'+m.faltan+'</strong>':'0')+'</td><td>'+m.excedente+'</td><td>'+
+    (m.p?'<span class="mc '+nivel(m.cuenta/m.p).c+'">'+porcentajeMatriz(m.cuenta,m.p)+'</span>':'<span class="mc na">–</span>')+'</td>'}
   function celda(c,mun,a){
-    if(!c||!c.p){var hx=c?hh(c):0;
+    if(!c||!c.p){var hx=c?ejecutadasMatriz(c):0;
       // D-28: se reporta la ejecución aunque el municipio no tenga programación en el censo
       if(hx)return '<span class="mc meta" style="outline:1.5px dashed #fff;outline-offset:-4px" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Sin programación en el censo · Sin digitar '+c.e+' · Digitadas '+c.d)+'">'+hx+'/0</span>';
       return '<span class="mc na"'+(c&&(c.e||c.d)?' data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b><br>Sin programación · Sin digitar '+c.e+' · Digitadas '+c.d)+'"':'')+'>–</span>'}
-    var h=hh(c),n=nivel(h/c.p);
-    return '<span class="mc '+n.c+'" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Programadas '+c.p+' · Sin digitar '+c.e+' · Digitadas '+c.d+' · Faltan '+Math.max(0,c.p-c.e-c.d))+'">'+h+'/'+c.p+'</span>'}
-  var h='<thead><tr><th class="mun">Municipio</th>'+A.map(function(a){return '<th data-tip="'+esc('<b>'+a+'</b> · '+esc(nombreAct(a))+(a==='7.3'?'<br>Programación = acueductos del censo de la 7.2 en el municipio (D-26).':a==='7.4'?'<br>Un informe consolidado por municipio (D-27).':''))+'">'+a+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
-  var T={},G={p:0,h:0};A.forEach(function(a){T[a]={p:0,e:0,d:0}});
+    var h=ejecutadasMatriz(c),n=nivel(c.cuenta/c.p);
+    return '<span class="mc '+n.c+'" data-tip="'+esc('<b>'+esc(mun)+' · '+a+'</b> '+esc(nombreAct(a))+'<br>Programadas '+c.p+' · Sin digitar '+c.e+' · Digitadas '+c.d+' · Faltan '+c.faltan+' · Excedente '+c.excedente)+'">'+h+'/'+c.p+'</span>'}
+  var h='<thead><tr><th class="mun">Municipio</th>'+A.map(function(a){return '<th data-tip="'+esc('<b>'+a+'</b> · '+esc(nombreAct(a))+(a==='7.3'?'<br>Programación = acueductos del censo de la 7.2 en el municipio (D-26).':a==='7.4'?'<br>Un informe consolidado por municipio (D-27).':''))+'">'+a+'</th>'}).join('')+'<th>Faltan</th><th>Excedente</th><th>Avance</th></tr></thead><tbody>';
+  var T={},G={p:0,cuenta:0,faltan:0,excedente:0};A.forEach(function(a){T[a]={p:0,e:0,d:0,cuenta:0,faltan:0,excedente:0}});
   L.forEach(function(m){var nom=m.esp?m.mun:nm(munNom[m.mk]||m.mun),suma=!(m.ex&&X.aro);
-    h+='<tr'+(m.esp?' style="font-style:italic"':'')+'><td class="mun"'+(m.esp?' data-tip="'+esc(m.ex?'Programación del Técnico Aguas para todo el departamento (7.3). Con filtro de área no suma en el total.':'7.3 y 7.4 de los profesionales del área: se programan por jurisdicción, sin municipio.')+'"':'')+'>'+esc(nom)+'</td>'+A.map(function(a){var c=m.c[a];if(c&&suma){T[a].p+=c.p;T[a].e+=c.e;T[a].d+=c.d}return '<td>'+celda(c,nom,a)+'</td>'}).join('');
-    if(suma){G.p+=m.p;G.h+=m.h}h+='<td>'+(m.p?'<span class="mc '+nivel(m.av).c+'">'+pct(m.h,m.p)+' %</span>':'<span class="mc na">–</span>')+'</td></tr>'});
-  h+='<tr class="tot"><td class="mun">Total'+(X.aro?' '+esc(X.aro):'')+'</td>'+A.map(function(a){return '<td>'+celda(T[a],'Total',a)+'</td>'}).join('')+'<td>'+(G.p?'<span class="mc '+nivel(G.h/G.p).c+'">'+pct(G.h,G.p)+' %</span>':'')+'</td></tr></tbody>';
+    h+='<tr'+(m.esp?' style="font-style:italic"':'')+'><td class="mun"'+(m.esp?' data-tip="'+esc(m.ex?'Programación del Técnico Aguas para todo el departamento (7.3). Con filtro de área no suma en el total.':'7.3 y 7.4 de los profesionales del área: se programan por jurisdicción, sin municipio.')+'"':'')+'>'+esc(nom)+'</td>'+A.map(function(a){var c=m.c[a];if(c&&suma){T[a].p+=c.p;T[a].e+=c.e;T[a].d+=c.d;T[a].cuenta+=c.cuenta;T[a].faltan+=c.faltan;T[a].excedente+=c.excedente}return '<td>'+celda(c,nom,a)+'</td>'}).join('');
+    if(suma){G.p+=m.p;G.cuenta+=m.cuenta;G.faltan+=m.faltan;G.excedente+=m.excedente}h+=resumen(m)+'</tr>'});
+  h+='<tr class="tot"><td class="mun">Total'+(X.aro?' '+esc(X.aro):'')+'</td>'+A.map(function(a){return '<td>'+celda(T[a],'Total',a)+'</td>'}).join('')+resumen(G)+'</tr></tbody>';
   $('tMx').innerHTML=L.length?h:'<tbody><tr><td class="empty">Sin programación para este filtro.</td></tr></tbody>';
-  $('r7').textContent=L.filter(function(m){return !m.esp}).length+' municipios'+(X.aro?' en '+X.aro:'')+' · cada celda: '+(ofi?'digitadas en SISA':'actas recibidas + digitadas')+' / programadas.';
+  $('r7').textContent=L.filter(function(m){return !m.esp}).length+' municipios'+(X.aro?' en '+X.aro:'')+' · cada celda: '+(ofi?'digitadas en SISA':'actas recibidas + digitadas')+' / programadas. El avance no suma excedentes.';
 }
 function exportarMatriz(){
-  var X=datosMatriz(),A=X.A,ofi=MX.m==='o',fil=[['Municipio'].concat([].concat.apply([],A.map(function(a){return [a+' prog.',a+(ofi?' digit.':' ejec.')]}))).concat(['Total prog.',ofi?'Total digit.':'Total ejec.','Avance'])];
-  X.L.sort(function(a,b){if(a.esp!==b.esp)return a.esp?1:-1;return a.mun.localeCompare(b.mun,'es')}).forEach(function(m){var r=[m.esp?m.mun:nm(munNom[m.mk]||m.mun)];A.forEach(function(a){var c=m.c[a]||{p:0,e:0,d:0};r.push(c.p,ofi?c.d:c.e+c.d)});r.push(m.p,m.h,m.p?m.h/m.p:0);fil.push(r)});
-  var w=[18].concat(A.map(function(){return 8})).concat(A.map(function(){return 8})).concat([10,10,10]);
+  var X=datosMatriz(),A=X.A,ofi=MX.m==='o',fil=[['Municipio'].concat([].concat.apply([],A.map(function(a){return [a+' prog.',a+(ofi?' digit.':' ejec.')]}))).concat(['Total prog.',ofi?'Total digit.':'Total ejec.','Cuenta para avance','Faltan','Excedente','Avance'])];
+  X.L.sort(cmpMatriz).forEach(function(m){var r=[m.esp?m.mun:nm(munNom[m.mk]||m.mun)];A.forEach(function(a){var c=m.c[a]||{p:0,e:0,d:0};r.push(c.p,ofi?c.d:c.e+c.d)});r.push(m.p,m.h,m.cuenta,m.faltan,m.excedente,m.p?Math.min(m.cuenta/m.p,m.faltan?0.999:1):null);fil.push(r)});
+  var w=[26].concat(A.reduce(function(w){return w.concat([8,8])},[])).concat([12,12,18,10,12,10]);
   descargar(xlsx([{n:'Municipio x actividad',r:fil,w:w,pct:[fil[0].length-1]}]),'PAER_municipio_actividad_'+(ofi?'oficial':'preliminar')+'_corte_'+String(D.meta.corte).replace(/[^0-9A-Za-z-]+/g,'_')+'.xlsx');
 }
 // ---- Viviendas 7.11 (solo conteos; sin datos personales) ----
