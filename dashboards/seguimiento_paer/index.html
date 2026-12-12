@@ -531,7 +531,25 @@ function urlDrive(u){return /^https:\/\/drive\.google\.com\//.test(String(u||'')
 function casillas(o){var s=[o.act];if(o.act==='7.2'||o.actas.some(function(a){return a.act==='7.6'}))s.push('7.6');o.actas.forEach(function(a){if(s.indexOf(a.act)<0)s.push(a.act)});return s}
 function avanceObj(o){var c=casillas(o),h=c.filter(function(x){return o.actas.some(function(a){return a.act===x})}).length;return c.length?h/c.length:0}
 function pendiente(o){return casillas(o).some(function(c){return !o.actas.some(function(a){return a.act===c})})}
-function porAplicativo(a){return !!a&&(a.act==='7.5'||a.act==='7.9')}
+function codigoSoporteDigital(c){return c==='7.5'||c==='7.9'}
+function porAplicativo(a){return !!a&&codigoSoporteDigital(a.act)}
+function resumenPdfCenso(L){
+  var M={objetos:0,con:0,casillas:0,casillasCon:0,digitales:0};
+  L.forEach(function(x){
+    var cas=Object.create(null);
+    x.filas.forEach(function(f){
+      if(codigoSoporteDigital(f.act)){if(f.a)M.digitales++;return}
+      cas[f.act]=!!cas[f.act]||conPdfActa(f.a);
+    });
+    var k=Object.keys(cas),con=k.filter(function(c){return cas[c]}).length;
+    if(k.length)M.objetos++;if(con)M.con++;
+    M.casillas+=k.length;M.casillasCon+=con;
+  });
+  return M;
+}
+function textoPdfCenso(s){return (s.objetos?s.con+' de '+s.objetos+' con PDF enlazado ('+pct(s.con,s.objetos)+' %)':'Sin PDF requerido en esta vista')+
+  (s.digitales?' · '+s.digitales+(s.digitales===1?' registro digital':' registros digitales'):'');
+}
 function conPdfActa(a){return !!(a&&!porAplicativo(a)&&urlDrive(a.url))}
 function tipoSoporteActa(a){
   if(!a)return 'no';
@@ -950,18 +968,20 @@ function censo(){
   var F=pen?[]:(D.fuera_censo||[]).filter(function(g){return(!mk||g.mk===mk)&&(!q||norm(g.nombre).indexOf(q)>-1)})
     .map(function(g){return {g:g,actas:g.actas.filter(function(a){return(!pid||a.pid===pid)&&(!ac||a.act===ac)&&(!soporte||tipoSoporteActa(a)===soporte)})}})
     .filter(function(x){return x.actas.length>0});
-  var todos=D.censo||[],con=todos.filter(function(o){return o.actas.some(conPdfActa)}).length,nAF=F.reduce(function(s,x){return s+x.actas.length},0);
-  $('r5').textContent=con+' de '+todos.length+' objetos del censo con al menos un PDF enlazado · '+C.length+' objetos y '+nAF+' registros fuera del censo según filtros.';
+  var nAF=F.reduce(function(s,x){return s+x.actas.length},0);
+  $('r5').textContent=textoPdfCenso(resumenPdfCenso(C))+' · '+C.length+' objetos del censo y '+nAF+' registros fuera del censo según filtros.';
   var G=Object.create(null),orden=[];C.forEach(function(x){var mk0=x.o.mk;if(!G[mk0]){G[mk0]=[];orden.push(mk0)}G[mk0].push(x)});
   var ord=$('cOrd').value,sg=ord==='mas'?-1:1;
   function conPdf(x){return x.filas.some(function(f){return conPdfActa(f.a)})}
-  function avG(k){var L=G[k];return L.length?L.filter(conPdf).length/L.length:0}
-  orden.sort(function(a,b){var c=ord==='nom'?0:sg*(avG(a)-avG(b));return c||String(G[a][0].o.mun).localeCompare(String(G[b][0].o.mun),'es')});
+  var MR=Object.create(null);orden.forEach(function(k){MR[k]=resumenPdfCenso(G[k])});
+  orden.sort(function(a,b){var A=MR[a],B=MR[b],c=ord==='nom'?0:
+    (A.objetos&&B.objetos?sg*(A.con/A.objetos-B.con/B.objetos):Number(!!B.objetos)-Number(!!A.objetos));
+    return c||String(G[a][0].o.mun).localeCompare(String(G[b][0].o.mun),'es')});
   var h='';
   orden.forEach(function(k){var L=G[k].sort(function(a,b){return (ord==='nom'?0:sg*(Number(conPdf(a))-Number(conPdf(b))))||actNum(a.o.act)-actNum(b.o.act)||a.o.nombre.localeCompare(b.o.nombre,'es')});
-    var profs={};L.forEach(function(x){var o=x.o,n=profNom(o.pid,o.prof);if(n)profs[n]=1});var hechos=L.filter(conPdf).length;
-    h+='<div class="cg">'+esc(L[0].o.mun)+'<span>'+esc(Object.keys(profs).join(', '))+' · '+hechos+' de '+L.length+' con PDF enlazado ('+pct(hechos,L.length)+' %)</span></div>';
-    L.forEach(function(x){var o=x.o,sl=x.filas.map(function(f){return f.a?pastilla(f.a):'<span class="ac no" title="'+esc(f.act+' · '+nombreAct(f.act)+'\nSin acta todavía')+'">○ '+esc(f.act)+'</span>'}).join('')+fotos(x.filas.map(function(f){return f.a}).filter(Boolean));
+    var profs={};L.forEach(function(x){var o=x.o,n=profNom(o.pid,o.prof);if(n)profs[n]=1});
+    h+='<div class="cg">'+esc(L[0].o.mun)+'<span>'+esc(Object.keys(profs).join(', '))+' · '+esc(textoPdfCenso(MR[k]))+'</span></div>';
+    L.forEach(function(x){var o=x.o,sl=x.filas.map(function(f){return f.a?pastilla(f.a):'<span class="ac no" title="'+esc(f.act+' · '+nombreAct(f.act)+(codigoSoporteDigital(f.act)?'\nSin registro digital todavía':'\nSin acta todavía'))+'">○ '+esc(f.act)+'</span>'}).join('')+fotos(x.filas.map(function(f){return f.a}).filter(Boolean));
       h+='<div class="co"><div class="on">'+esc(o.nombre||o.id)+'<small>'+esc(o.act+' · '+nombreAct(o.act))+(o.loc&&o.loc!=='Sin Dato'?' · '+esc(o.loc):'')+'</small></div><div class="sl">'+sl+'</div></div>'});
   });
   if(F.length){h+='<div class="cg">Fuera del censo<span>Registros que no enlazan a un objeto del censo</span></div>';
@@ -973,18 +993,17 @@ var VISTA=null;
 function exportarCenso(){
   if(!VISTA)return;
   var filas=[['Municipio','Profesional','Código objeto','Sistema / establecimiento','Localidades','Zona','Actividad','Nombre de la actividad','Estado del soporte','N.º acta o consecutivo','Fecha visita','Estado SISA','Nota','Acta (Drive)','Fotos (Drive)']];
-  var res=[['Municipio','Profesional','Objetos del censo filtrados','Con al menos un PDF enlazado','% con PDF enlazado','Casillas filtradas','Casillas con PDF enlazado','% casillas']];
+  var res=[['Municipio','Profesional','Objetos que requieren PDF','Con al menos un PDF enlazado','% con PDF enlazado','Casillas que requieren PDF','Casillas con PDF enlazado','% casillas con PDF','Registros digitales (no requieren PDF)']];
   function fila(mun,prof,id,nom,loc,zona,c,a){var u=conPdfActa(a)?urlDrive(a.url):'',f=a?urlDrive(a.fotos):'';
     filas.push([mun,prof,id,nom,loc,zona,c,nombreAct(c),estadoSoporteActa(a),a?a.acta:'',a?a.fecha:'',a?(a.estado==='DIGITADA'?'Digitada':'Sin digitar'):'',a?a.nota:'',u?{url:u,t:'Abrir PDF'}:'',f?{url:f,t:'Ver fotos'}:''])}
-  VISTA.orden.forEach(function(k){var L=VISTA.G[k],cas=0,con=0,hechos=0,prof=profNom(L[0].o.pid,L[0].o.prof);
-    L.forEach(function(x){var o=x.o,p=profNom(o.pid,o.prof),slots=Object.create(null);
-      x.filas.forEach(function(f){slots[f.act]=!!slots[f.act]||conPdfActa(f.a);fila(o.mun,p,o.id,o.nombre,o.loc,o.zona,f.act,f.a)});
-      var ss=Object.keys(slots);cas+=ss.length;con+=ss.filter(function(c){return slots[c]}).length;if(ss.some(function(c){return slots[c]}))hechos++;
+  VISTA.orden.forEach(function(k){var L=VISTA.G[k],S=resumenPdfCenso(L),prof=profNom(L[0].o.pid,L[0].o.prof);
+    L.forEach(function(x){var o=x.o,p=profNom(o.pid,o.prof);
+      x.filas.forEach(function(f){fila(o.mun,p,o.id,o.nombre,o.loc,o.zona,f.act,f.a)});
     });
-    res.push([L[0].o.mun,prof,L.length,hechos,L.length?hechos/L.length:0,cas,con,cas?con/cas:0]);
+    res.push([L[0].o.mun,prof,S.objetos,S.con,S.objetos?S.con/S.objetos:'',S.casillas,S.casillasCon,S.casillas?S.casillasCon/S.casillas:'',S.digitales]);
   });
   VISTA.F.forEach(function(x){var g=x.g;x.actas.forEach(function(a){fila(g.mun,profNom(a.pid,a.prof),'(fuera del censo)',g.nombre,g.motivo,'',a.act,a)})});
-  descargar(xlsx([{n:'Censo y soportes',r:filas,w:[16,22,13,52,34,9,9,44,35,23,12,12,30,13,12],pct:[]},{n:'Resumen municipio',r:res,w:[18,24,18,20,16,15,20,11],pct:[4,7]}]),'PAER_censo_soportes_corte_'+D.meta.corte+'.xlsx');
+  descargar(xlsx([{n:'Censo y soportes',r:filas,w:[16,22,13,52,34,9,9,44,35,23,12,12,30,13,12],pct:[]},{n:'Resumen municipio',r:res,w:[18,24,25,27,18,25,25,22,39],pct:[4,7]}]),'PAER_censo_soportes_corte_'+D.meta.corte+'.xlsx');
 }
 function descargar(blob,nombre){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
 function xe(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
