@@ -273,6 +273,7 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 }
 #k6{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
 @media(max-width:640px){#k6{grid-template-columns:repeat(2,minmax(0,1fr))}#k6>.kpi:last-child:nth-child(odd){grid-column:1/-1}}
+#detXls[hidden],#m5[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -418,8 +419,8 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       <div class="toolbar noprint"><label>Actividad<select id="dAct"><option value="">Todas</option></select></label>
       <label>Profesional<select id="dProf"><option value="">Todos</option></select></label>
       <label>Área operativa (ARO)<select id="dAro"><option value="">Todas las áreas</option></select></label>
-      <label>Municipio<input type="text" id="dMun" placeholder="Buscar"></label><label class="chk"><input type="checkbox" id="dPen"> Solo pendientes</label><button type="button" class="xl noprint" id="detXls">Exportar a Excel</button></div>
-      <p class="rv711-legend">El Excel incluye «Pendientes por establecimiento». Si el cruce no permite confirmar un nombre, el pendiente se marca «Por identificar».</p>
+      <label>Municipio<input type="text" id="dMun" placeholder="Buscar"></label><label class="chk"><input type="checkbox" id="dPen"> Solo pendientes</label><button type="button" class="xl noprint" id="detXls" hidden>Exportar a Excel</button></div>
+      <p class="rv711-legend" id="detallePermisos" role="status"></p>
       <div class="scroll"><table id="tDet"></table></div>
     </div></section>
 
@@ -541,7 +542,11 @@ function pintar(){
   $('leg1').innerHTML=LEY;$('leg2').innerHTML=LEY;
   llenarProf();llenarMun();m1();m2();
   $('actXls').onclick=function(){m1(true)};$('profXls').onclick=function(){m2(true)};
-  $('mapXls').onclick=function(){tablaMun(true)};$('detXls').onclick=function(){detalle(true)};
+  $('mapXls').onclick=function(){tablaMun(true)};
+  var permiso=D.permisos&&D.permisos.exportarProgramacion===true;
+  $('detXls').hidden=!permiso;$('detXls').onclick=permiso?descargarProgramacionPrivada:null;
+  $('detallePermisos').textContent=permiso?'El Excel incluye visitados y pendientes por establecimiento. Desmarca Solo pendientes para exportar todos.':'Modo consulta · La descarga de Programación está reservada al propietario.';
+  $('m5').hidden=!(D.permisos&&D.permisos.verCenso===true);
   $('fAro').onchange=function(){llenarProf();llenarMun();m1()};$('fProf').onchange=function(){llenarMun();m1()};$('fMun').onchange=m1;$('pAro').onchange=m2;
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.so');if(!b)return;var m=b.getAttribute('data-m'),k=b.getAttribute('data-k'),o=ORD[m];if(o.k===k)o.d=-o.d;else{o.k=k;o.d=1}(m==='m1'?m1:m2)()});
   initToggles();
@@ -1248,7 +1253,7 @@ function programacionDesdeProfesional(pid,aro){
   m.scrollIntoView({block:'start'});
 }
 function initToggles(){
-  var mods=[].slice.call(document.querySelectorAll('.module'));
+  var mods=[].slice.call(document.querySelectorAll('.module:not([hidden])'));
   var FLE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function poner(m,c){m.classList.toggle('collapsed',c);var b=m.querySelector('.tg');b.setAttribute('aria-expanded',String(!c));b.setAttribute('aria-label',c?'Mostrar':'Ocultar');b.title=c?'Mostrar':'Ocultar'}
   mods.forEach(function(m,i){if(m.querySelector('.tg'))return;var b=document.createElement('button');b.type='button';b.className='tg noprint';b.innerHTML=FLE;
@@ -1310,69 +1315,30 @@ async function mapa(){
   svg.innerHTML=paths+labels;
   $('mapLeg').innerHTML='<span><i style="background:#e3e9ef"></i>Sin programación</span><span><i style="background:'+COL.pend+'"></i>0 % Por iniciar</span><span><i style="background:'+COL.bad+'"></i>1–49 % Inicial</span><span><i style="background:'+COL.warn+'"></i>50–79 % En avance</span><span><i style="background:'+COL.ok+'"></i>80–99 % Alto</span><span><i style="background:'+COL.meta+'"></i>100 % Meta cumplida</span>';
 }
-function indiceProgramacionNominativa(){
-  var x={objetos:new Map(),grupos:new Map()};
-  function add(map,k,v){if(!map.has(k))map.set(k,[]);map.get(k).push(v)}
-  (D.censo||[]).forEach(function(c){add(x.objetos,[c.act,norm(c.mk||c.mun)].join('|'),c)});
-  D.detalle.forEach(function(r){if(r.prog>0)add(x.grupos,[r.act,norm(r.mk||r.mun)].join('|'),r)});
-  return x;
-}
-function cruceProgramacion(r,idx){
-  var faltan=faltanProgramacion(r), codigo=r.act, mk=norm(r.mk||r.mun), base=['7.3','7.5','7.6'].includes(codigo)?'7.2':codigo;
-  function sin(motivo){return {nombres:[],sin:faltan,estado:'Por identificar',motivo:motivo}}
-  if(!faltan)return {nombres:[],sin:0,estado:'Sin pendientes de ejecución',motivo:''};
-  var grupos=idx.grupos.get([codigo,mk].join('|'))||[];
-  if(grupos.length!==1)return sin('Programación repartida en más de una fila; confirmar el objeto asignado al profesional.');
-  if(codigo==='7.4'&&r.prog===1&&faltan===1)
-    return {nombres:[{nombre:'Informe municipal de '+nm(r.mun),loc:'Ámbito municipal',id:''}],sin:0,estado:'Informe identificado',motivo:'Un informe por municipio; no corresponde a un establecimiento.'};
-  var objetos=idx.objetos.get([base,mk].join('|'))||[];
-  if(!objetos.length)return sin('El corte no trae un censo nominativo para este código y municipio.');
-  if(objetos.length!==r.prog||objetos.some(function(o){return !o.id||!String(o.nombre||'').trim()})||new Set(objetos.map(function(o){return o.id})).size!==objetos.length)
-    return sin('El censo y la programación no coinciden uno a uno; confirmar cuáles sitios están programados.');
-  if(base===codigo&&objetos.some(function(o){return o.pid&&r.pid&&o.pid!==r.pid}))
-    return sin('El responsable del censo no coincide con el de la programación.');
-  var hechos=[],pend=[],dig=0,evid=0;
-  for(var i=0;i<objetos.length;i++){
-    var o=objetos[i], actas=(o.actas||[]).filter(function(a){return a.act===codigo&&(a.estado==='DIGITADA'||a.estado==='EVIDENCIADA')});
-    if(actas.length>1)return sin('Hay más de un registro del mismo código en un objeto; revisar el cruce antes de señalar nombres.');
-    if(!actas.length){pend.push(o);continue}
-    var a=actas[0],estado=a.estado;
-    if(a.pid&&r.pid&&a.pid!==r.pid)return sin('El responsable de una ejecución no coincide con la programación.');
-    if(estado==='DIGITADA')dig++;
-    else evid++;
-    hechos.push(o.id);
-  }
-  if(dig!==r.dig||evid!==r.evid||pend.length!==faltan)
-    return sin('Parte de la ejecución no está vinculada uno a uno con el censo. Conciliar en SISA, aplicativo o soportes antes de solicitar.');
-  return {nombres:pend,sin:0,estado:'Establecimiento identificado',motivo:base===codigo?'Cruce con el censo del código.':'Cruce con los acueductos rurales del censo 7.2.'};
-}
-function excelProgramacionConEstablecimientos(L,T){
-  var idx=indiceProgramacionNominativa();
-  var resumen=[['Municipio','Código','Profesional','ARO','Programadas','Noviembre','Diciembre','Sin digitar','Digitadas SISA','Faltan','Pendientes identificados','Pendientes por identificar','Estado del cruce']];
-  var detalle=[['Municipio','Código','Actividad','Profesional','ARO','Establecimiento o alcance','Localidad / sector','ID censo','Cantidad pendiente','Estado del cruce','Nota']];
-  var NI=0,SI=0;
-  L.forEach(function(r){
-    var z=cruceProgramacion(r,idx), base=[nm(r.mun),r.act,nombreAct(r.act),profNom(r.pid,r.prof),aroProgramacion(r)],fa=faltanProgramacion(r);
-    SI+=z.nombres.length;NI+=z.sin;
-    resumen.push([base[0],r.act,base[3],base[4],r.prog,r.nov,r.dic,r.evid,r.dig,fa,z.nombres.length,z.sin,z.estado]);
-    z.nombres.forEach(function(o){detalle.push(base.concat([o.nombre,o.loc||'',o.id||'',1,z.estado,z.motivo]))});
-    if(z.sin)detalle.push(base.concat(['','','',z.sin,z.estado,z.motivo]));
-  });
-  resumen.push(['Total según filtros','','','',T.prog,T.nov,T.dic,T.evid,T.dig,T.fa,SI,NI,'']);
-  if(detalle.length===1)detalle.push(['Sin pendientes para estos filtros','','','','','','', '',0,'','']);
-  var corte=String(D.meta.corte).replace(/[^0-9A-Za-z-]+/g,'_');
-  descargar(xlsx([{n:'Programacion',r:resumen,w:[23,10,34,24,15,13,13,15,16,12,20,21,29],pct:[]},
-                  {n:'Pendientes por establecimiento',r:detalle,w:[23,10,58,34,24,60,36,16,19,27,75],pct:[]}]),
-    'PAER_programacion_corte_'+corte+'.xlsx');
+async function descargarProgramacionPrivada(){
+  var boton=$('detXls'), msg=$('detallePermisos');
+  if(!D.permisos||D.permisos.exportarProgramacion!==true)return;
+  var q=new URLSearchParams({a:$('dAct').value,p:$('dProf').value,aro:$('dAro').value,m:$('dMun').value,
+    pen:$('dPen').checked?'1':'0',sort:TS.tDet.k||'',dir:String(TS.tDet.d),corte:D.meta.corte});
+  boton.disabled=true;msg.textContent='Preparando Excel…';
+  try{
+    var r=await fetch('/api/paer/exportar-programacion?'+q.toString(),{credentials:'same-origin',cache:'no-store'});
+    if(r.status===401){mostrarGate('Tu sesión venció. Ingresa de nuevo con tu clave personal.');return}
+    if(r.status===403){msg.textContent='La descarga de Programación está reservada al propietario.';return}
+    if(r.status===409){msg.textContent='Hay un corte nuevo. Actualiza el tablero antes de descargar.';return}
+    if(!r.ok){msg.textContent='No fue posible descargar el Excel.';return}
+    var nm=String(D.meta.corte).replace(/[^0-9A-Za-z-]+/g,'_');
+    descargar(await r.blob(),'PAER_programacion_corte_'+nm+'.xlsx');msg.textContent='Excel listo.';
+  }catch(e){msg.textContent='No se pudo conectar para descargar.'}
+  finally{boton.disabled=false}
 }
 
-function detalle(paraExcel){
+function detalle(){
   var a=$('dAct').value,p=$('dProf').value,aro=$('dAro').value,m=norm($('dMun').value),pen=$('dPen').checked;
   var L=D.detalle.filter(function(r){return(!a||r.act===a)&&(!p||r.pid===p)&&(!aro||aroProgramacion(r)===aro)&&(!m||norm(r.mun).indexOf(m)>-1)&&(!pen||faltanProgramacion(r)>0)});
   var T=L.reduce(function(t,r){['prog','nov','dic','evid','dig'].forEach(function(k){t[k]+=r[k]});t.fa+=faltanProgramacion(r);return t},{prog:0,nov:0,dic:0,evid:0,dig:0,fa:0});
   $('nDet').textContent=L.length+(L.length===1?' fila':' filas')+' · '+T.prog+(T.prog===1?' programada':' programadas')+' · '+T.fa+(T.fa===1?' pendiente':' pendientes');
   L=ordT(L.slice(),'tDet',{mun:function(r){return nm(r.mun)},act:function(r){return actNum(r.act)},prof:function(r){return PROF[r.pid]?PROF[r.pid].nombre:r.prof},aro:aroProgramacion,prog:function(r){return r.prog},nov:function(r){return r.nov},dic:function(r){return r.dic},evid:function(r){return r.evid},dig:function(r){return r.dig},fa:function(r){return Math.max(0,r.prog-r.evid-r.dig)}});
-  if(paraExcel===true){excelProgramacionConEstablecimientos(L,T);return;}
 
   var h='<tr>'+th('tDet','mun','Municipio')+th('tDet','act','Act.')+th('tDet','prof','Profesional')+th('tDet','aro','Área operativa','xs')+th('tDet','prog','Prog.','num')+th('tDet','nov','Nov.','num xs')+th('tDet','dic','Dic.','num xs')+th('tDet','evid','Sin digitar','num xs')+th('tDet','dig','Digit.','num')+th('tDet','fa','Faltan','num')+'</tr>';
   L.forEach(function(r){h+='<tr><td>'+esc(nm(r.mun))+'</td><td data-tip="'+esc('<b>'+r.act+'</b> · '+esc(nombreAct(r.act)))+'">'+esc(r.act)+'</td><td>'+esc(PROF[r.pid]?PROF[r.pid].nombre:r.prof)+'</td><td class="xs">'+esc(aroProgramacion(r))+'</td><td class="num">'+r.prog+'</td><td class="num xs">'+r.nov+'</td><td class="num xs">'+r.dic+'</td><td class="num xs">'+r.evid+'</td><td class="num">'+r.dig+'</td><td class="num'+(faltanProgramacion(r)?' fa':' z')+'">'+faltanProgramacion(r)+'</td></tr>'});
