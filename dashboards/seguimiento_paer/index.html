@@ -271,6 +271,8 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
   #tViv tr.av711-grupo th,#tViv tr.av711-subtotal :is(th,td),#tViv tr.av711-total :is(th,td){padding-block:6px}
   #tViv .av711-cumpl .chip:not(.na){padding-block:0}
 }
+#k6{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+@media(max-width:640px){#k6{grid-template-columns:repeat(2,minmax(0,1fr))}#k6>.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -303,7 +305,7 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
   <div class="modbar noprint"><button type="button" id="tgAll">Ocultar todos los módulos</button></div>
 
   <div class="duo">
-  <section class="module" id="m1"><div class="mh"><h2>Avance por actividad</h2><p class="res">Actividades 7.1 a 7.10. Viviendas 7.11 se presenta por separado.</p></div>
+  <section class="module" id="m1"><div class="mh"><h2>Avance por actividad</h2><p class="res" id="actScope"></p></div>
     <div class="mb">
       <div class="toolbar noprint">
         <label>Área operativa<select id="fAro"></select></label>
@@ -751,7 +753,7 @@ function montarTabla711(t,query,rows,desc,summary,caption,defaultKey){
         var pctCols=desc.reduce(function(a,c,i){if(c.k==='pct')a.push(i);return a},[]);
         var filas=[desc.map(function(c){return c.label})].concat(L.map(function(m){return desc.map(function(c){var x=c.raw(m);return x==null?'':x})}));
         filas.push([q?'Subtotal filtrado':'Total del corte'].concat(desc.slice(1).map(function(c){var x=c.raw(roll);return x==null?'':x})));
-        exportarVistaPAER({cod711table:'Validar codigo 711',rv711table:'Revision de actas 711',hal711table:'Hallazgos 711'}[t.id],filas,desc.map(function(c){return c.text?27:23}),pctCols);
+        exportarVistaPAER({cod711table:'Validar codigo 711',rv711table:'Revision de actas Viviendas',hal711table:'Hallazgos 711'}[t.id],filas,desc.map(function(c){return c.text?27:23}),pctCols);
       };
     }
     if(focus){var b=t.querySelector('[data-key711="'+key+'"]');if(b)b.focus()}
@@ -816,19 +818,33 @@ function initRevision711(){
   function fmt(x){return n(x).toLocaleString('es-CO')}
   function pct711(x,y){return y?(100*x/y).toLocaleString('es-CO',{maximumFractionDigits:1})+' %':'—'}
   function card(x,label){return '<div class="kpi"><div class="n">'+x+'</div><p>'+label+'</p></div>'}
-  var T=R.totales, active=n(T.sin_verificar)+n(T.aprobadas);
-  source.textContent='Corte '+R.corte+' · '+fmt(T.total)+' actas únicas 7.11 · Fuente: '+R.fuente+' · '+fmt(R.filas_otra_actividad)+' registros de otras actividades excluidos.';
-  kpi.innerHTML=card(fmt(T.sin_verificar),'Sin verificar ('+pct711(T.sin_verificar,active)+' de las activas con estado conocido)')+
-    card(fmt(T.aprobadas),'Aprobadas por Estadística')+card(fmt(T.eliminadas),'Eliminadas por profesional')+
-    card(fmt(T.sin_verificar_3d),'Sin verificar con 3 días o más');
-  if(n(T.otros))kpi.innerHTML+=card(fmt(T.otros),'Otros estados, por confirmar');
+  var original=R.totales, B=R.bandeja, full=!!(B&&B.totales&&Array.isArray(B.municipios)&&Array.isArray(B.fechas));
+  var C=R.validacion_codigo, has75=!!(C&&C.totales&&Array.isArray(C.municipios));
+  var legacy75=has75?n(C.totales.sin_verificar):0, oldCode=Object.create(null);
+  if(!full&&has75)C.municipios.forEach(function(m){oldCode[norm(m.municipio)]=m});
+  var M=full?B.municipios:R.municipios.map(function(m){
+    var k=norm(m.municipio), x=oldCode[k];delete oldCode[k];
+    var a=n(m.sin_verificar), b=n(x&&x.sin_verificar);
+    return Object.assign({},m,{pend_711:a,pend_75:b,sin_verificar:a+b});
+  });
+  if(!full)Object.values(oldCode).forEach(function(x){var b=n(x.sin_verificar);if(b)M.push({municipio:x.municipio,aro:x.aro,pend_711:0,pend_75:b,sin_verificar:b})});
+  var onFile75=full?n(B.totales.pend_75):legacy75, onFile711=full?n(B.totales.pend_711):n(original.sin_verificar);
+  var reviewPending=onFile711+onFile75, T=full?B.totales:original;
+  var unverifiedLabel=full?'Sin verificar con 3 días o más':'7.11 sin verificar con 3 días o más';
+  source.textContent='Corte '+R.corte+' · Fuente: '+R.fuente+'. '+(full||has75?
+    'Incluye formularios de Viviendas registrados como 7.11 y 7.5. Los de código 7.5 deben validarse y no se suman al avance ni a Educación 7.5.':
+    'Este corte solo permite mostrar formularios con código 7.11.');
+  kpi.innerHTML=card(fmt(reviewPending),full||has75?'Total sin verificar (7.11 y 7.5)':'Sin verificar (7.11)')+
+    card(fmt(onFile711),'Sin verificar · 7.11')+(full||has75?card(fmt(onFile75),'Sin verificar · código 7.5'):'')+
+    card(fmt(T.sin_verificar_3d),unverifiedLabel)+card(fmt(original.aprobadas),'Aprobadas por Estadística · 7.11')+
+    card(fmt(original.eliminadas),'Eliminadas por profesional · 7.11');
 
   function grafico(){
-    var byDate=$('rv711group').value==='fechas', pool=byDate?R.fechas:R.municipios;
+    var byDate=$('rv711group').value==='fechas', pool=byDate?(full?B.fechas:R.fechas):M;
     var L=pool.filter(function(x){return n(x.sin_verificar)>0}).slice();
     if(!byDate)L.sort(function(x,y){return n(y.sin_verificar)-n(x.sin_verificar)||String(x.municipio).localeCompare(y.municipio,'es')});
     if(!byDate)L=L.slice(0,10);
-    $('rv711title').textContent=byDate?'Sin verificar por fecha de visita y ARO':'10 municipios con más actas sin verificar';
+    $('rv711title').textContent=byDate?(full?'Sin verificar por fecha de visita y ARO':'Sin verificar por fecha y ARO · solo 7.11'):'10 municipios con más actas sin verificar';
     var max=Math.max(1,...L.map(function(r){return n(r.sin_verificar)})), areas=new Set();
     $('rv711chart').innerHTML=L.length?L.map(function(r){
       var v=n(r.sin_verificar), cortes={};
@@ -845,17 +861,14 @@ function initRevision711(){
     }).join(''):'<p class="empty">No hay actas sin verificar en este corte.</p>';
     leyendaAro711($('rv711aroleyenda'),areas);
   }
-  var rvEntries=[['total','Actas'],['aprobadas','Aprobadas'],['sin_verificar','Sin revisar'],['eliminadas','Eliminadas']];
-  if(n(T.otros))rvEntries.push(['otros','Otros estados']);
-  rvEntries.push(['sin_verificar_3d','Pendientes ≥3 d'],['sin_verificar_7d','Pendientes ≥7 d']);
+  var rvEntries=[['sin_verificar','Total sin verificar'],['pend_711','Sin verificar 7.11']];
+  if(full||has75)rvEntries.push(['pend_75','Sin verificar código 7.5']);
   var rvCols=columnasActas711(rvEntries);
-  rvCols.push({k:'pct',label:'% sin verificar',raw:function(m){
-    var den=n(m.sin_verificar)+n(m.aprobadas);return den?n(m.sin_verificar)/den:null;
-  },display:function(r){return pct711(r,1)}});
+  if(full){rvEntries.push(['sin_verificar_3d','Pendientes ≥3 d'],['sin_verificar_7d','Pendientes ≥7 d']);rvCols=columnasActas711(rvEntries)}
   $('rv711group').onchange=grafico;
   body.hidden=false;grafico();
-  montarTabla711($('rv711table'),$('rv711query'),R.municipios,rvCols,rvEntries.map(function(c){return c[0]}),
-    'Porcentaje: sin verificar ÷ (sin verificar + aprobadas por Estadística). Los encabezados permiten ordenar.');
+  montarTabla711($('rv711table'),$('rv711query'),M,rvCols,rvEntries.map(function(c){return c[0]}),
+    'La tabla y el Excel muestran los pendientes por municipio y código registrado. Los encabezados permiten ordenar.');
 }
 
 
@@ -949,10 +962,20 @@ function viviendas(){
   function etiquetaMovil(texto){return '<small class="av711-etiqueta" aria-hidden="true">'+esc(texto)+'</small>'}
   function celda(x,cls,etiqueta){return '<td role="cell" class="num'+(cls?' '+cls:'')+'">'+etiquetaMovil(etiqueta)+(x==null?'—':f(x))+'</td>'}
   $('r6').textContent=(scope||'Todos los ARO')+' · '+L.length+' municipios · Avance de Viviendas: actas aprobadas que ya figuran en SISA. Las visitas sin verificar se muestran aparte. Censo es referencia.'+(R&&R.corte?' Revisión al '+R.corte+'.':'');
+  function pendientesVerificacion(){
+    if(!R||!R.totales||!Array.isArray(R.municipios))return tarjeta('—','Pendientes de verificar','Sin datos de revisión para este corte');
+    var V75=R.validacion_codigo, hay75=V75&&V75.totales&&Array.isArray(V75.municipios);
+    var B=R.bandeja, hayB=B&&B.totales&&Array.isArray(B.municipios);
+    function contar(rows,campo){return rows.reduce(function(a,m){return a+(aroVisible711(m.aro)===scope?numeroActas711(m[campo]):0)},0)}
+    var p711=scope?(hayB?contar(B.municipios,'pend_711'):contar(R.municipios,'sin_verificar')):numeroActas711(hayB?B.totales.pend_711:R.totales.sin_verificar);
+    var p75=hayB?(scope?contar(B.municipios,'pend_75'):numeroActas711(B.totales.pend_75)):
+      hay75?(scope?contar(V75.municipios,'sin_verificar'):numeroActas711(V75.totales.sin_verificar)):null;
+    return tarjeta(f(p711+numeroActas711(p75)),'Pendientes de verificar','7.11: '+f(p711)+' · 7.5: '+(p75==null?'sin datos':f(p75)));
+  }
   kn.innerHTML=tarjeta(C?f(C.programadas):'—','Programadas')+
     tarjeta(f(suma('enc')),'Ejecutadas en SISA',C?f(C.excedentes)+' excedentes':'')+
-    tarjeta(C?f(C.pendientes):'—','Pendiente','Pendientes por meta municipal')+
-    tarjeta(C?pctActas711(C.contabilizadas,C.programadas):'—','Avance',C?f(C.contabilizadas)+' cuentan para la meta':'Falta programación municipal conciliada');
+    tarjeta(C?f(C.pendientes):'—','Pendiente','Pendiente de ejecución')+
+    tarjeta(C?pctActas711(C.contabilizadas,C.programadas):'—','Avance',C?f(C.contabilizadas)+' cuentan para la meta':'Falta programación municipal conciliada')+pendientesVerificacion();
   var k=prior.value==='revision'?'sin':'pen';
   var focus=L.filter(function(m){return m[k]!=null&&m[k]>0}).slice().sort(function(a,b){
     return b[k]-a[k]||String(a.nombre).localeCompare(b.nombre,'es');
@@ -1159,23 +1182,39 @@ function resumenPend(rows,k,tit,celda){
   if(k==='fa'&&celda!=null&&celda!==tot)h+='<br><span style="opacity:.85">Pendientes por municipio: '+tot+'. Se descuentan '+(tot-celda)+' visitas hechas de más (sin programación en el censo).</span>';
   return h;
 }
+function viviendaPorActividad(aro,mun,pid){
+  var V=D.viviendas_711;
+  if(pid||!topeMunicipal711(V))return null;
+  function area(x){return norm(String(x||'').replace(/^\s*\d+\s*-\s*/,'')).replace(/^(ARONORTE|AROCENTRO|AROSUR)/,'ARO')}
+  var L=V.por_municipio.filter(function(m){return (!aro||area(m.aro)===area(aro))&&(!mun||norm(m.mun)===norm(mun))});
+  if(!L.length)return null;
+  var a={k:'7.11',v711:true,prog:0,dig:0,evid:0,cuenta:0,extraProg:0,faltanProg:0};
+  L.forEach(function(m){var p=+m.programadas,e=+m.encuestas;a.prog+=p;a.dig+=e;a.cuenta+=Math.min(p,e);a.extraProg+=Math.max(0,e-p);a.faltanProg+=Math.max(0,p-e)});
+  a.av=a.prog?a.cuenta/a.prog:0;
+  a.meta711={contabilizadas:a.cuenta,pendientes:a.faltanProg,excedentes:a.extraProg};
+  return a;
+}
 function m1(paraExcel){
   var aro=$('fAro').value,pid=$('fProf').value,mun=$('fMun').value;
   var rows=D.detalle.filter(function(r){return r.act!=='7.11'&&(!pid||r.pid===pid)&&(!aro||aroProgramacion(r)===aro)&&(!mun||r.mk===mun)});
   var L=agrupar(rows,function(r){return r.act}),TOT=agrupar(rows,function(){return 'Total'})[0];
+  var v711=viviendaPorActividad(aro,mun,pid);
+  if(v711)L.push(v711);
+  $('actScope').hidden=!pid;
+  $('actScope').textContent=pid?'El avance de Viviendas 7.11 está disponible por ARO y municipio, sin desglose por profesional.':'';
   L.sort(function(a,b){return actNum(a.k)-actNum(b.k)});
   if(ordenSel('m1')==='lab-')L.reverse();else ordenar(L,ordenSel('m1'));
-  var lineas=TOT?L.concat([TOT]):[];
+  var lineas=TOT?L.concat([TOT]):L;
   if(paraExcel===true){
     var f=[['Código','Actividad','Programadas','Ejecutadas con evidencia','Evidencia sin digitar','Digitadas SISA','Cuentan para avance','Faltan','Excedente','Avance con evidencia']];
-    lineas.forEach(function(a){f.push([a===TOT?'':a.k,a===TOT?'Total según filtros':nombreAct(a.k),a.prog,a.evid+a.dig,a.evid,a.dig,a.cuenta,a.faltanProg,a.extraProg,proporcionPAER(a.cuenta,a.prog)])});
+    lineas.forEach(function(a){f.push([a===TOT?'':a.k,a===TOT?'Subtotal 7.1 a 7.10 según filtros':nombreAct(a.k),a.prog,a.evid+a.dig,a.evid,a.dig,a.cuenta,a.faltanProg,a.extraProg,proporcionPAER(a.cuenta,a.prog)])});
     exportarVistaPAER('Avance por actividad',f,[11,66,15,23,23,16,21,13,13,22],[9]);return;
   }
   $('bAct').innerHTML=filas(lineas,function(a){
-    if(a===TOT)return '<div class="sepr"></div><div class="lb tot">Total</div>';
+    if(a===TOT)return '<div class="sepr"></div><div class="lb tot">Subtotal 7.1 a 7.10</div>';
     var label='<b>'+esc(a.k)+'</b> · '+esc(nombreAct(a.k))+(FORMATO[a.k]?'<br>Formato: '+esc(FORMATO[a.k]):'')+(a.extraProg?'<br>Excedente: '+a.extraProg:'');
     return '<div class="lb" data-tip="'+esc(label)+'"><b><abbr>'+esc(a.k)+'</abbr></b><span class="nm"> '+esc(nombreAct(a.k))+'</span></div>';
-  },'Actividad','m1',function(a,k){return resumenPend(a===TOT?rows:rows.filter(function(r){return r.act===a.k}),k,a===TOT?'Total':a.k)});
+  },'Actividad','m1',function(a,k){if(a.v711)return '';return resumenPend(a===TOT?rows:rows.filter(function(r){return r.act===a.k}),k,a===TOT?'Total':a.k)});
 }
 function m2(paraExcel){
   var aro=$('pAro').value;
