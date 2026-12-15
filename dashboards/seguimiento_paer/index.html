@@ -386,6 +386,29 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       </div>
     </div></section>
 
+  <section class="module" id="mFiltros">
+    <div class="mh"><h2>Entrega de Filtros</h2><p class="res" id="filtroCorte"></p></div>
+    <div class="mb">
+      <p id="filtroSinDatos" class="empty">Este corte no incluye el seguimiento de filtros.</p>
+      <div id="filtroContenido" hidden>
+        <div class="toolbar noprint"><label>ARO<select id="filtroAro"></select></label><label>Municipio<select id="filtroMunicipio"></select></label></div>
+        <div class="kpis" id="filtroKpis" style="padding:8px 0"></div>
+        <p class="rv711-legend">Avance preliminar frente a las visitas programadas por localidad. Los registros válidos tienen identificación y GPS dentro del municipio, y no cuentan dos veces. Este avance no mide la cobertura del lote.</p>
+        <div class="rv711-tabs noprint" aria-label="Entrega de Filtros">
+          <button type="button" class="rv711-tab" id="filtroVisitas" aria-selected="true" aria-controls="filtroPanelVisitas">Seguimiento de visitas</button>
+          <button type="button" class="rv711-tab" id="filtroEntrega" aria-selected="false" aria-controls="filtroPanelEntrega">Distribución de filtros</button>
+        </div>
+        <div id="filtroPanelVisitas">
+          <h3>Avance por municipio</h3><div class="scroll"><table id="filtroTabla" aria-label="Avance del plan de filtros por municipio"></table></div>
+          <details id="filtroDetalle"><summary>Detalle por localidad</summary><div class="scroll"><table id="filtroLocal"></table></div></details>
+          <details id="filtroMapaDetalle"><summary>Ver mapa municipal</summary><p class="rv711-legend">Semáforo según avance del plan. Ámbar en el borde si hay GPS fuera del municipio. No se muestran puntos de viviendas.</p>
+            <p class="rv711-legend" id="filtroMapaMensaje" role="status"></p><svg id="filtroMapa" style="width:100%;max-width:460px;display:block;margin:auto;max-height:460px" aria-label="Mapa de avance del plan de filtros"></svg>
+          </details>
+        </div>
+        <div id="filtroPanelEntrega" hidden><p id="filtroNotaEntrega"></p><div class="scroll"><table id="filtroEntTabla"></table></div></div>
+      </div>
+    </div>
+  </section>
   <section class="module" id="m2"><div class="mh"><h2>Avance por profesional</h2><p class="res" id="r2"></p></div>
     <div class="mb">
       <div class="toolbar noprint">
@@ -519,6 +542,70 @@ function filas(L,label,tit,m,tipF){
 function conteo(L){var c={meta:0,ok:0,warn:0,bad:0,pend:0};L.forEach(function(a){c[nivel(a.av).c]++});return c}
 var LEY='<span class="lgb"><i style="background:var(--dig)"></i>Digitada</span><span class="lgb"><i style="background:var(--evid)"></i>Evidencia sin digitar</span><span class="lgb"><i style="background:var(--track)"></i>Faltan</span><span class="sep"></span><span><i class="c" style="background:var(--meta)"></i>100 % Meta cumplida</span><span><i class="c" style="background:var(--ok)"></i>80–99 % Alto</span><span><i class="c" style="background:var(--warn)"></i>50–79 % En avance</span><span><i class="c" style="background:var(--bad)"></i>1–49 % Inicial</span><span><i class="c" style="background:var(--pend)"></i>0 % Por iniciar</span>';
 
+
+var filtroGeo=null, filtroMapaUltima=0;
+function pintarFiltros(){
+  var F=D.filtros_seguimiento, disponible=F&&F.version>=2&&Array.isArray(F.municipios);
+  $('filtroSinDatos').hidden=!!disponible;$('filtroContenido').hidden=!disponible;
+  $('filtroCorte').textContent=disponible?'Misional · '+F.desde+' a '+F.corte:'Sin datos de este módulo';
+  if(!disponible)return;
+  var todos=F.municipios, todasLoc=F.localidades||[], entregas=F.entregas_localidad||[];
+  var a=$('filtroAro'),m=$('filtroMunicipio');
+  function opts(vals,label){return '<option value="">'+label+'</option>'+vals.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('')}
+  var areas=[...new Set(todos.map(function(r){return r.aro}))].sort();
+  a.innerHTML=opts(areas,'Todos los ARO');
+  function municipiosFiltro(){m.innerHTML=opts(todos.filter(function(r){return !a.value||a.value===r.aro}).map(function(r){return r.municipio}).sort(),'Todos los municipios')}
+  function selector(r){return (!a.value||a.value===r.aro)&&(!m.value||m.value===r.municipio)}
+  function cel(v){return v==null?'—':esc(v)}
+  function card(v,l){return '<div class="kpi"><div class="n">'+esc(v)+'</div><p>'+esc(l)+'</p></div>'}
+  function tabla(id,enc,filas){
+    $(id).innerHTML='<thead><tr>'+enc.map(function(k){return '<th scope="col">'+esc(k)+'</th>'}).join('')+'</tr></thead><tbody>'+
+      (filas.length?filas.map(function(f){return '<tr>'+f.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="'+enc.length+'">Sin registros para este filtro.</td></tr>')+'</tbody>';
+  }
+  function valor(r,k){return Number(r[k])||0}
+  function pintarResumen(){
+    var R=todos.filter(selector).sort(function(x,y){return valor(y,'plan_acreditadas')-valor(x,'plan_acreditadas')||x.municipio.localeCompare(y.municipio,'es')});
+    function total(k){return R.reduce(function(x,r){return x+valor(r,k)},0)}
+    $('filtroKpis').innerHTML=card(total('plan_visitas'),'Programadas · plan de visitas')+card(total('visitas'),'Universo · visitas registradas')+card(total('validos'),'Registros válidos · preliminar')+card(etiquetaAvancePAER(total('plan_acreditadas'),total('plan_visitas')),'Avance frente al plan');
+    tabla('filtroTabla',['ARO','Municipio','Programadas','Registradas en Misional','Válidas','Válidas para el plan','Pendientes','Avance'],R.map(function(r){var p=valor(r,'plan_visitas'),v=valor(r,'plan_acreditadas');return [cel(r.aro),cel(r.municipio),cel(r.plan_visitas),cel(valor(r,'visitas')),cel(valor(r,'validos')),cel(v),cel(p?p-v:null),chip(p?v/p:0,p,v)]}));
+    tabla('filtroLocal',['Municipio','Localidad','Programadas','Registradas','Válidas','GPS fuera','Coincidencias padrón'],todasLoc.filter(selector).map(function(r){return [cel(r.municipio),cel(r.localidad),cel(r.plan_visitas),cel(valor(r,'visitas')),cel(valor(r,'validos')),cel(valor(r,'gps_fuera')),cel(valor(r,'padrón'))]}));
+    var E=entregas.filter(selector);
+    tabla('filtroEntTabla',['ARO','Municipio','Localidad o vereda','Filtros del cuadro'],E.map(function(r){return [cel(r.aro),cel(r.municipio),cel(r.localidad),cel(r.unidades)]}));
+    $('filtroNotaEntrega').textContent=E.reduce(function(s,r){return s+valor(r,'unidades')},0)+' filtros en la selección, de '+F.lote_reportado+' en el cuadro de distribución. El corte no acredita cuántos del lote han sido visitados.';
+    if($('filtroMapaDetalle').open)pintarMapa(R);
+  }
+  async function pintarMapa(R){
+    var ticket=++filtroMapaUltima,svg=$('filtroMapa'),mensaje=$('filtroMapaMensaje');
+    try{
+      if(!filtroGeo)filtroGeo=GEO?Promise.resolve(GEO):fetch('assets/geo/valle_municipios.json').then(function(r){if(!r.ok)throw Error('Mapa');return r.json()});
+      var geo=await filtroGeo;if(ticket!==filtroMapaUltima)return;
+      var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+      function parts(g){return g.type==='Polygon'?[g.coordinates]:g.coordinates}
+      geo.features.forEach(function(f){parts(f.geometry).forEach(function(p){p.forEach(function(r){r.forEach(function(pt){x0=Math.min(x0,pt[0]);x1=Math.max(x1,pt[0]);y0=Math.min(y0,pt[1]);y1=Math.max(y1,pt[1])})})})});
+      if(!Number.isFinite(x0)||x0===x1||y0===y1)throw Error('Mapa');
+      var s=Math.min(430/(x1-x0),500/(y1-y0));
+      var by=new Map(R.map(function(r){return[norm(r.municipio),r]})),ns='http://www.w3.org/2000/svg';
+      svg.replaceChildren();svg.setAttribute('viewBox','0 0 450 520');
+      geo.features.forEach(function(f){
+        var pg=f.properties,key=norm(pg.clave||pg.nombre),r=by.get(key),path=document.createElementNS(ns,'path'),t=document.createElementNS(ns,'title'),p=r&&valor(r,'plan_visitas'),v=r&&valor(r,'plan_acreditadas');
+        path.setAttribute('d',parts(f.geometry).map(function(poly){return poly.map(function(ring){return 'M'+ring.map(function(pt){return (10+(pt[0]-x0)*s).toFixed(1)+','+(10+(y1-pt[1])*s).toFixed(1)}).join('L')+'Z'}).join('')}).join(''));
+        path.setAttribute('fill',p?COL[nivel(v/p).c]:'#e3e9ef');path.setAttribute('fill-rule','evenodd');
+        path.setAttribute('stroke',r&&r.gps_fuera?'#9d5a00':'#fff');path.setAttribute('stroke-width',r&&r.gps_fuera?'1.7':'.6');
+        t.textContent=pg.nombre+(r?': '+valor(r,'visitas')+' registradas · '+(p?etiquetaAvancePAER(v,p):'sin programación'):'');path.append(t);svg.append(path);
+      });
+      mensaje.textContent='';
+    }catch(e){filtroGeo=null;mensaje.textContent='Mapa no disponible. El cuadro municipal sigue disponible.'}
+  }
+  function vista(entrega){
+    $('filtroPanelVisitas').hidden=entrega;$('filtroPanelEntrega').hidden=!entrega;
+    $('filtroVisitas').setAttribute('aria-selected',String(!entrega));$('filtroEntrega').setAttribute('aria-selected',String(entrega));
+  }
+  $('filtroVisitas').onclick=function(){vista(false)};$('filtroEntrega').onclick=function(){vista(true)};
+  a.onchange=function(){municipiosFiltro();pintarResumen()};m.onchange=pintarResumen;
+  $('filtroMapaDetalle').ontoggle=function(){if(this.open)pintarResumen()};
+  municipiosFiltro();vista(false);pintarResumen();
+}
+
 function pintar(){
   var T=agrupar(D.detalle.filter(function(r){return r.act!=='7.11'}),function(){return 'Total'})[0]||{evid:0,dig:0,prog:0,cuenta:0,faltanProg:0,extraProg:0,av:0};
   $('corte').textContent=D.meta.corte;
@@ -549,6 +636,7 @@ function pintar(){
   $('m5').hidden=!(D.permisos&&D.permisos.verCenso===true);
   $('fAro').onchange=function(){llenarProf();llenarMun();m1()};$('fProf').onchange=function(){llenarMun();m1()};$('fMun').onchange=m1;$('pAro').onchange=m2;
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.so');if(!b)return;var m=b.getAttribute('data-m'),k=b.getAttribute('data-k'),o=ORD[m];if(o.k===k)o.d=-o.d;else{o.k=k;o.d=1}(m==='m1'?m1:m2)()});
+  pintarFiltros();
   initToggles();
   // Módulo 3
   $('mAro').innerHTML=opA;$('mAro').onchange=function(){tablaMun();mapa()};tablaMun();mapa();
