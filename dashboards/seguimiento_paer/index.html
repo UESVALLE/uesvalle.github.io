@@ -274,6 +274,7 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 #k6{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
 @media(max-width:640px){#k6{grid-template-columns:repeat(2,minmax(0,1fr))}#k6>.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 #detXls[hidden],#m5[hidden]{display:none!important}
+.ac.obs-amarilla{background:#fdf0d5;color:#714b05;border-color:#d8ab54}
 </style>
 </head>
 <body>
@@ -691,7 +692,9 @@ function pastilla(a){
   var cls=tipoSoporteActa(a),u=conPdfActa(a)?urlDrive(a.url):'',dig=a.estado==='DIGITADA',ic={rv:'⚠',si:'✔',sd:'◆',sr:'◈',app:'▣'}[cls],
     t=(a.act+' · '+nombreAct(a.act)+'\n'+(cls==='app'?'Consecutivo ':'Acta ')+(a.acta||'No aplica')+' · '+a.fecha+'\n'+estadoSoporteActa(a)+(a.nota?'\n'+a.nota:'')+(u?'\nAbrir el PDF en Google Drive':'')),
     txt=ic+' '+esc(a.act)+' · '+esc(a.acta)+(cls==='app'?(a.act==='7.9'?' <span class="x">SISA digital</span>':' <span class="x">APP</span>'):(u?' <span class="x">PDF</span>':'')+(dig?' <span class="x">SISA</span>':''));
-  return u?'<a class="ac '+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(t)+'">'+txt+'</a>':'<span class="ac '+cls+'" title="'+esc(t)+'">'+txt+'</span>';
+  var visual=cls+(a.observacion_amarilla?' obs-amarilla':'');
+  if(a.observacion_amarilla)txt+=' <span class="x">Observación</span>';
+  return u?'<a class="ac '+visual+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(t)+'">'+txt+'</a>':'<span class="ac '+visual+'" title="'+esc(t)+'">'+txt+'</span>';
 }
 function casillasSoporte(o,ac,soporte){
   return casillas(o).reduce(function(filas,c){
@@ -1067,9 +1070,10 @@ function viviendas(){
     return tarjeta(f(p711+numeroActas711(p75)),'Pendientes de verificar','7.11: '+f(p711)+' · 7.5: '+(p75==null?'sin datos':f(p75)));
   }
   kn.innerHTML=tarjeta(C?f(C.programadas):'—','Programadas')+
-    tarjeta(f(suma('enc')),'Ejecutadas en SISA',C?f(C.excedentes)+' excedentes':'')+
+    tarjeta(f(suma('enc')),'Total de visitas ejecutadas',C?'Incluye '+f(C.excedentes)+' excedentes':'Registradas en SISA')+
+    tarjeta(C?f(C.contabilizadas):'-','Ejecutadas sin excedentes','Cuentan para el avance')+
     tarjeta(C?f(C.pendientes):'—','Pendiente','Pendiente de ejecución')+
-    tarjeta(C?pctActas711(C.contabilizadas,C.programadas):'—','Avance',C?f(C.contabilizadas)+' cuentan para la meta':'Falta programación municipal conciliada')+pendientesVerificacion();
+    tarjeta(C?pctActas711(C.contabilizadas,C.programadas):'—','Avance',C?f(C.contabilizadas)+' de '+f(C.programadas)+' programadas':'Falta programación municipal conciliada')+pendientesVerificacion();
   var k=prior.value==='revision'?'sin':'pen';
   var focus=L.filter(function(m){return m[k]!=null&&m[k]>0}).slice().sort(function(a,b){
     return b[k]-a[k]||String(a.nombre).localeCompare(b.nombre,'es');
