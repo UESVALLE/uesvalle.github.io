@@ -475,9 +475,24 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       #mInformes .inf-count{font-size:.88rem;color:var(--ink2);margin:7px 0 0}
       #mInformes .inf-empty{padding:14px;border:1px dashed var(--line);border-radius:7px}
       @media(max-width:650px){#mInformes .inf-tools>label:nth-child(2){flex:1 1 155px}#mInformes .inf-item{grid-template-columns:1fr;gap:6px}}
+    
+      #mInformes .inf-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+      #mInformes .inf-tabs button{font-weight:650;padding:8px 12px;min-height:42px;border:1px solid var(--line);border-radius:8px;background:#f2f6fa;color:#183e5e;text-align:left}
+      #mInformes .inf-tabs button[aria-selected=true]{color:#fff;background:#183e5e;border-color:#183e5e}
+      #mInformes .inf-tabs button:focus-visible{outline:2px solid #165f93;outline-offset:2px}
+      #mInformes .inf-panel[hidden]{display:none!important}
+      #mInformes .inf-prev{padding:15px 16px;border:1px solid var(--line);border-radius:8px;background:#f4f7fa;color:var(--ink2)}
+      #mInformes .inf-prev h3{font-size:1rem;color:#183e5e;margin:8px 0 5px}
+      #mInformes .inf-prev p{margin:4px 0;max-width:720px}
+      #mInformes .inf-pend{display:inline-block;background:#fff1ce;color:#684500;border-radius:20px;padding:4px 10px;font-weight:700;font-size:.82rem}
     </style>
-    <div class="mh"><h2 id="informeTitle">Informes</h2><p class="res">Oficio y anexo municipal 7.4 · corte del 20/12/2026</p></div>
+    <div class="mh"><h2 id="informeTitle">Informes</h2><p class="res">Oficios municipales e informes de gestión</p></div>
     <div class="mb">
+      <div class="inf-tabs" role="tablist" aria-label="Tipos de informe">
+        <button type="button" id="paerTabOficio" role="tab" aria-selected="true" aria-controls="paerPanelOficio" tabindex="0">Oficio y anexo 7.4</button>
+        <button type="button" id="paerTabGestion" role="tab" aria-selected="false" aria-controls="paerPanelGestion" tabindex="-1">Informe de gestión consolidado</button>
+      </div>
+      <div class="inf-panel" id="paerPanelOficio" role="tabpanel" aria-labelledby="paerTabOficio">
       <p class="inf-context">Oficio sobre el estado de los acueductos con resultados de 7.1, 7.2 y 7.3. Word editable para revisión, no radicado. La descarga requiere acceso en Google Drive.</p>
       <div class="toolbar inf-tools noprint">
         <label for="paerInfBuscar">Municipio o código DANE<input type="search" id="paerInfBuscar" placeholder="Ej.: Alcalá, Restrepo o 76020" autocomplete="off"></label>
@@ -486,6 +501,15 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       </div>
       <p class="inf-count" id="paerInfCuenta" role="status" aria-live="polite"></p>
       <div id="paerInfLista" class="inf-results" aria-label="Resultados"></div>
+      </div>
+      <div class="inf-panel" id="paerPanelGestion" role="tabpanel" aria-labelledby="paerTabGestion" tabindex="0" hidden>
+        <div class="inf-prev">
+          <span class="inf-pend">Pendiente de cifras finales de Estadística</span>
+          <h3>Informe de gestión consolidado por municipio</h3>
+          <p>Incluye el balance de ejecución del PAER y los resultados de los capítulos 4.1 a 4.11. Aquí aparecerán los informes municipales una vez se consoliden las cifras y se valide cada documento.</p>
+          <p><strong>Aún no hay informes de gestión disponibles para descargar.</strong></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1629,6 +1653,30 @@ cargar().catch(function(){mostrarError('No fue posible cargar el corte del PAER.
   aro.addEventListener('change',actualizar);
   porId('paerInfLimpiar').addEventListener('click',()=>{entrada.value='';aro.value='';actualizar();entrada.focus()});
   actualizar();
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  const tabs=[document.getElementById('paerTabOficio'),document.getElementById('paerTabGestion')];
+  const panels=tabs.map(t=>document.getElementById(t.getAttribute('aria-controls')));
+  function select(i,focus){
+    tabs.forEach((t,j)=>{
+      t.setAttribute('aria-selected',String(i===j));
+      t.tabIndex=i===j?0:-1;
+      panels[j].hidden=i!==j;
+    });
+    if(focus)tabs[i].focus();
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click',()=>select(i,false));
+    t.addEventListener('keydown',e=>{
+      const k=e.key;
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(k))return;
+      e.preventDefault();
+      select(k==='Home'?0:k==='End'?tabs.length-1:(i+(k==='ArrowRight'?1:-1)+tabs.length)%tabs.length,true);
+    });
+  });
 })();
 </script>
 </body>
