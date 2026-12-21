@@ -1475,7 +1475,7 @@ function programacionDesdeProfesional(pid,aro){
 function initToggles(){
   var mods=[].slice.call(document.querySelectorAll('.module:not([hidden])'));
   var FLE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function poner(m,c){m.classList.toggle('collapsed',c);var b=m.querySelector('.tg');b.setAttribute('aria-expanded',String(!c));b.setAttribute('aria-label',c?'Mostrar':'Ocultar');b.title=c?'Mostrar':'Ocultar'}
+  function poner(m,c){m.classList.toggle('collapsed',c);var b=m.querySelector('.tg');b.setAttribute('aria-expanded',String(!c));b.setAttribute('aria-label',c?'Mostrar':'Ocultar');b.title=c?'Mostrar':'Ocultar';if(m.id==='m3'&&!c)pmReport(false)}
   mods.forEach(function(m,i){if(m.querySelector('.tg'))return;var b=document.createElement('button');b.type='button';b.className='tg noprint';b.innerHTML=FLE;
     b.onclick=function(){poner(m,!m.classList.contains('collapsed'));estadoTodos()};
     m.querySelector('.mh').appendChild(b);m.querySelector('.mh h2').onclick=b.onclick;poner(m,i>0)});
@@ -1513,7 +1513,7 @@ var PMP={pend:['#287856','#e0b041','#e98244','#b83b48'],done:['#dbe9e3','#81c2a7
 function pmFmt(n){return PMD.format(n);}
 function pmBase(f){var p=f.properties;return {k:norm(p.clave||p.nombre),name:p.nombre};}
 function pmRows(code,aro){
- if(code==='7.11')return ((D.viviendas_711||{}).por_municipio||[]).filter(function(r){return !aro||aroLimpio(r.aro)===aro}).map(function(r){
+ if(code==='7.11')return ((D.viviendas_711||{}).por_municipio||[]).filter(function(r){return !aro||aroLimpio(r.aro).split(' ').pop()===aro.split(' ').pop()}).map(function(r){
   var p=+r.programadas||0,e=+r.encuestas||0;return {k:norm(r.mk||r.mun),nombre:r.mun,prog:p,ej:e,dig:e,cuenta:Math.min(p,e),faltan:Math.max(0,p-e),extra:Math.max(0,e-p),av:p?Math.min(1,e/p):0}
  });
  if(!code)return municipios().map(function(r){return Object.assign({},r,{k:norm(r.k)})});
@@ -1750,7 +1750,7 @@ function pmReportBaseV41(fill){
  var data={kind:'paer-public-map',mun:sel.value,tema:parts[0],sub:parts.length>1?Number(parts[1]):-1};
  function pass(){frame.contentWindow.postMessage(data,'*');}
  frame.onload=pass;
- if(!pmPubLoaded){pmPubLoaded=true;frame.srcdoc=PM_PUBLIC_VIEW;}else pass();
+ if(!pmPubLoaded){pmPubLoaded=true;frame.srcdoc=PM_PUBLIC_VIEW.replace('Un punto por encuesta · ubicación aproximada','Ubicación aproximada');}else pass();
 }
 
 

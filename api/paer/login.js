@@ -28,5 +28,5 @@ export async function POST(request) {
     await new Promise((r) => setTimeout(r, 700)); // frena intentos repetidos
     return json({ error: 'Contraseña incorrecta.' }, 401);
   }
-  return json({ ok: true }, 200, { 'Set-Cookie': cookieSesion(crearToken(rol)) });
+  return json({ ok: true }, 200, { 'Set-Cookie': cookieSesion(crearToken(rol), rol) });
 }

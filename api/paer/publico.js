@@ -1,4 +1,7 @@
+import { leerCookie, rolSesion } from './_sesion.js';
 import { leerCorte } from './_corte.js';
+import { leerMaterial711 } from './_material-711.js';
+import { aplicarPlaneacion711 } from './_planeacion-711.js';
 
 const N = x => Number.isSafeInteger(x) && x >= 0 ? x : 0;
 const NN = x => x == null ? null : N(x);
@@ -38,18 +41,28 @@ export function vistaPublica(source) {
       ...amounts(r,['visitas','validos','plan_acreditadas','gps_fuera'])})),
     localidades:[],entregas_localidad:[...entregas.values()]
   }:undefined;
-  return {meta:{corte:date(m.corte),version:'Abierta',generado:date(m.generado)},detalle:[...datos.values()],
+  return {meta:{corte:date(m.corte),version:'Ingenieros',generado:date(m.generado)},detalle:[...datos.values()],
     actividades:rows(d.actividades).filter(r=>code(r.cod)).map(r=>({cod:r.cod,unidad:themes[r.cod],meta:N(r.meta),...amounts(r)})),
     profesionales:[...ids].map(id=>({id,nombre:id==='JURISDICCION'?'Jurisdicción':id})),
     filtros_seguimiento,permisos:{exportarProgramacion:false,verCenso:false}};
 }
 
-export async function GET() {
-  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+// Semáforo 7.11: solo conteos municipales, sin hallazgos ni revisión de actas.
+export function semaforo711(d) {
+  return {por_municipio:rows(d?.viviendas_711?.por_municipio).filter(r=>key(r.mk)).map(r=>({
+    mk:key(r.mk),mun:word(r.mun)||key(r.mk),aro:aro(r.aro),...amounts(r,['programadas','encuestas'])}))};
+}
+
+export async function GET(request) {
+  const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
+  if (!rolSesion(leerCookie(request))) return Response.json({error:'No autorizado'},{status:401,headers});
   try{
     const d=await leerCorte();
     if (!d) return Response.json({error:'Corte no disponible'},{status:404,headers});
-    return Response.json(vistaPublica(d),{headers});
+    const recurso=await leerMaterial711('oficial.json');
+    const oficial=recurso?await new Response(recurso.stream).json():null;
+    if (!Array.isArray(oficial?.por_municipio)) return Response.json({error:'Fuente oficial de Viviendas no disponible'},{status:503,headers});
+    return Response.json({...vistaPublica(d),viviendas_711:semaforo711(aplicarPlaneacion711(d,oficial))},{headers});
   }catch{
     return Response.json({error:'No fue posible leer el corte'},{status:503,headers});
   }
