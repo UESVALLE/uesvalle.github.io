@@ -1,5 +1,7 @@
 import { leerCookie, rolSesion } from './_sesion.js';
 import { leerCorte } from './_corte.js';
+import { aplicarPlaneacion711 } from './_planeacion-711.js';
+import { leerMaterial711 } from './_material-711.js';
 
 
 function filtrosAgregados(f) {
@@ -27,11 +29,11 @@ export function vistaCorte(d, rol) {
   const filtros_seguimiento = filtrosAgregados(d.filtros_seguimiento);
   if (propietario) return { ...d, filtros_seguimiento, permisos: { exportarProgramacion: true, verCenso: true } };
   const meta = { corte: d.meta?.corte, version: d.meta?.version, generado: d.meta?.generado };
-  const detalle = (d.detalle || []).map(({ id, act, mk, mun, aro, pid, prof, prog, nov, dic, evid, dig, alerta }) =>
+  const detalle = (d.detalle || []).filter(r=>r.act!=='7.11').map(({ id, act, mk, mun, aro, pid, prof, prog, nov, dic, evid, dig, alerta }) =>
     ({ id, act, mk, mun, aro, pid, prof, prog, nov, dic, evid, dig, alerta }));
-  const actividades = (d.actividades || []).map(({ cod, unidad, meta, prog, nov, dic, evid, dig }) => ({ cod, unidad, meta, prog, nov, dic, evid, dig }));
+  const actividades = (d.actividades || []).filter(r=>r.cod!=='7.11').map(({ cod, unidad, meta, prog, nov, dic, evid, dig }) => ({ cod, unidad, meta, prog, nov, dic, evid, dig }));
   const profesionales = (d.profesionales || []).map(({ id, nombre, prog, nov, dic, evid, dig }) => ({ id, nombre, prog, nov, dic, evid, dig }));
-  return { meta, detalle, actividades, profesionales, viviendas_711: d.viviendas_711, filtros_seguimiento,
+  return { meta, detalle, actividades, profesionales, filtros_seguimiento,
     permisos: { exportarProgramacion: false, verCenso: false } };
 }
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -40,5 +42,13 @@ export async function GET(request) {
   if (!rol) return Response.json({ error:'No autorizado' }, { status:401, headers });
   const d = await leerCorte();
   if (!d) return Response.json({ error:'Datos no disponibles' }, { status:404, headers });
-  return Response.json(vistaCorte(d, rol),{headers});
+  if (rol !== 'propietario') return Response.json(vistaCorte(d, rol),{headers});
+  try {
+    const recurso=await leerMaterial711('oficial.json');
+    const oficial=recurso?await new Response(recurso.stream).json():null;
+    if (!Array.isArray(oficial?.por_municipio)) return Response.json({error:'Fuente oficial de Viviendas no disponible'},{status:503,headers});
+    return Response.json(vistaCorte(aplicarPlaneacion711(d,oficial),rol),{headers});
+  } catch {
+    return Response.json({error:'No se pudo consultar la fuente oficial de Viviendas'},{status:503,headers});
+  }
 }
