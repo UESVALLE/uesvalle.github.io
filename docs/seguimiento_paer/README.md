@@ -7,7 +7,9 @@
 | Datos agregados (`paer/paer_tablero.json`) | **Vercel Blob privado**, solo lo lee `api/paer/data.js` con sesión válida |
 | Maestros M01–M05, actas, bitácora y scripts | Drive `05_PROYECTOS\02_PAER` (no se suben a GitHub) |
 
-Flujo: el navegador pide `/api/paer/data`; sin cookie válida responde 401 y la página muestra el acceso; `POST /api/paer/login` valida la clave en el servidor y entrega una cookie firmada (HttpOnly, 8 h).
+Flujo: el navegador pide `/api/paer/data`; sin cookie válida responde 401 y la página muestra el acceso; `POST /api/paer/login` valida la clave en el servidor y entrega una cookie firmada (HttpOnly; 8 h para el propietario, 30 días para el grupo de ingenieros).
+
+Dos páginas: `index.html` (Ingenieros, clave `PAER_PASSWORD`, datos de `/api/paer/publico` con sesión) y `admin.html` (propietario, clave `PAER_ADMIN_PASSWORD`). Comparten el mismo bloque Mapas.
 
 ## Configuración única en Vercel (la hace el administrador)
 1. Proyecto `uesvalle-tableros` > Storage > Create > Blob > **Private** (conectado al proyecto).

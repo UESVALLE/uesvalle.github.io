@@ -5,7 +5,9 @@
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 
 export const COOKIE = 'paer_sesion';
-const DURACION_S = 8 * 60 * 60; // 8 horas
+const DURACION_S = 8 * 60 * 60; // propietario: 8 horas
+const DURACION_GRUPO_S = 30 * 24 * 60 * 60; // ingenieros: 30 días
+const duracion = (rol) => (rol === 'propietario' ? DURACION_S : DURACION_GRUPO_S);
 
 const firma = (texto) =>
   createHmac('sha256', process.env.PAER_SESSION_SECRET || '').update(texto).digest('base64url');
@@ -36,7 +38,7 @@ const firmaAdmin = (exp) =>
     .update(hash(process.env.PAER_ADMIN_PASSWORD)).digest('base64url');
 
 export function crearToken(rol = 'consulta') {
-  const exp = Math.floor(Date.now() / 1000) + DURACION_S;
+  const exp = Math.floor(Date.now() / 1000) + duracion(rol);
   if (rol === 'propietario') {
     if (!adminConfigurado() || !process.env.PAER_SESSION_SECRET) throw new Error('Acceso propietario no configurado');
     return 'propietario.' + exp + '.' + firmaAdmin(exp);
@@ -69,7 +71,7 @@ export function leerCookie(request, nombre = COOKIE) {
   return '';
 }
 
-export const cookieSesion = (token) =>
-  `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${DURACION_S}`;
+export const cookieSesion = (token, rol = 'propietario') =>
+  `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${duracion(rol)}`;
 export const cookieBorrar = () =>
   `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
