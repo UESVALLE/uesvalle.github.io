@@ -39,6 +39,11 @@ export function vistaPublica(source) {
     por_municipio:rows(v.por_municipio).filter(r=>key(r.mk)&&word(r.mun)).map(r=>({mk:key(r.mk),mun:word(r.mun),aro:aro(r.aro),en_paer:!!r.en_paer,...amounts(r,['encuestas','averiada','habitable','urbano','rural']),a_visitar:NN(r.a_visitar),programadas:NN(r.programadas),pendiente:NN(r.pendiente)})),
     por_semana:rows(v.por_semana).map(r=>({semana:date(r.semana),n:N(r.n)})).filter(r=>r.semana),
     por_dia:rows(v.por_dia).map(r=>({dia:date(r.dia),n:N(r.n)})).filter(r=>r.dia),
+    fuente_oficial: v.fuente_oficial?.nombre==='Planeación · 7.11.xlsx'?{nombre:word(v.fuente_oficial.nombre,100),inicio:date(v.fuente_oficial.inicio),fin:date(v.fuente_oficial.fin)}:undefined,
+    hallazgos: v.fuente_oficial?.nombre==='Planeación · 7.11.xlsx'&&v.hallazgos?.conciliado?{conciliado:true,municipios:rows(v.hallazgos.municipios).filter(r=>word(r.municipio)).map(r=>{
+      const attrs=['encuestas','averiadas','habitables','sin_dato','registro_vacio_averiadas'];
+      return {municipio:word(r.municipio),total:amounts(obj(r.total),attrs),zonas:Object.fromEntries(['urbano','rural','sin_zona'].map(k=>[k,amounts(obj(r.zonas?.[k]),attrs)]))};
+    })}:undefined,
     revision:{corte:date(rev.corte), totales:amounts(obj(rev.totales),['sin_verificar','eliminadas']), municipios:ave(rev.municipios), validacion_codigo:{totales:amounts(obj(otra.totales),['sin_verificar','eliminadas']),municipios:ave(otra.municipios)}}
   }:undefined;
   const filtros_seguimiento = f.version===2?{
