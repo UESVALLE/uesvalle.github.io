@@ -29,9 +29,9 @@ export function vistaCorte(d, rol) {
   const filtros_seguimiento = filtrosAgregados(d.filtros_seguimiento);
   if (propietario) return { ...d, filtros_seguimiento, permisos: { exportarProgramacion: true, verCenso: true } };
   const meta = { corte: d.meta?.corte, version: d.meta?.version, generado: d.meta?.generado };
-  const detalle = (d.detalle || []).filter(r=>r.act!=='7.11').map(({ id, act, mk, mun, aro, pid, prof, prog, nov, dic, evid, dig, alerta }) =>
-    ({ id, act, mk, mun, aro, pid, prof, prog, nov, dic, evid, dig, alerta }));
-  const actividades = (d.actividades || []).filter(r=>r.cod!=='7.11').map(({ cod, unidad, meta, prog, nov, dic, evid, dig }) => ({ cod, unidad, meta, prog, nov, dic, evid, dig }));
+  const detalle = (d.detalle || []).filter(r=>r.act!=='7.11').map(({ id, act, mk, mun, aro, pid, prof, prog, nov, dic, evid, dig, sin_soporte, alerta }) =>
+    ({ id, act, mk, mun, aro, pid, prof, prog, nov, dic, evid, dig, sin_soporte, alerta }));
+  const actividades = (d.actividades || []).filter(r=>r.cod!=='7.11').map(({ cod, unidad, meta, prog, nov, dic, evid, dig, sin_soporte }) => ({ cod, unidad, meta, prog, nov, dic, evid, dig, sin_soporte }));
   const profesionales = (d.profesionales || []).map(({ id, nombre, prog, nov, dic, evid, dig }) => ({ id, nombre, prog, nov, dic, evid, dig }));
   return { meta, detalle, actividades, profesionales, filtros_seguimiento,
     permisos: { exportarProgramacion: false, verCenso: false } };

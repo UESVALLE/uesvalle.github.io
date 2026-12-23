@@ -24,8 +24,9 @@ export function vistaPublica(source) {
     if(!a || !mk) continue;
     const agrupacion=JSON.stringify([a,mk,area]); const pid=area||'JURISDICCION';
     ids.add(pid);
-    if(!datos.has(agrupacion)) datos.set(agrupacion,{id:'P'+datos.size,act:a,mk,mun:municipio||mk,aro:area,pid,prof:area||'Jurisdicción',...amounts({})});
+    if(!datos.has(agrupacion)) datos.set(agrupacion,{id:'P'+datos.size,act:a,mk,mun:municipio||mk,aro:area,pid,prof:area||'Jurisdicción',...amounts({}),sin_soporte:0});
     const y=datos.get(agrupacion); for(const k of COUNTS)y[k]+=N(x[k]);
+    if(y.sin_soporte!==null)y.sin_soporte=Number.isSafeInteger(x.sin_soporte)&&x.sin_soporte>=0?y.sin_soporte+x.sin_soporte:null;
   }
   const entregas = new Map();
   for(const r of rows(f.entregas_localidad)){
@@ -42,7 +43,7 @@ export function vistaPublica(source) {
     localidades:[],entregas_localidad:[...entregas.values()]
   }:undefined;
   return {meta:{corte:date(m.corte),version:'Ingenieros',generado:date(m.generado)},detalle:[...datos.values()],
-    actividades:rows(d.actividades).filter(r=>code(r.cod)).map(r=>({cod:r.cod,unidad:themes[r.cod],meta:N(r.meta),...amounts(r)})),
+    actividades:rows(d.actividades).filter(r=>code(r.cod)).map(r=>({cod:r.cod,unidad:themes[r.cod],meta:N(r.meta),...amounts(r),sin_soporte:NN(r.sin_soporte)})),
     profesionales:[...ids].map(id=>({id,nombre:id==='JURISDICCION'?'Jurisdicción':id})),
     filtros_seguimiento,permisos:{exportarProgramacion:false,verCenso:false}};
 }
