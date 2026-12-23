@@ -44,6 +44,7 @@ button,select,input{font:inherit;color:inherit}
 select,input[type=text],input[type=password]{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
 /* barras con semáforo */
 .bars{display:grid;grid-template-columns:fit-content(560px) repeat(5,minmax(52px,max-content)) minmax(90px,170px) minmax(110px,max-content);gap:5px 14px;align-items:center}
+#bAct{grid-template-columns:minmax(145px,1.7fr) repeat(6,minmax(50px,max-content)) minmax(60px,150px) minmax(95px,max-content);gap:5px 10px}#bAct .c-ss{color:#a76a17}#bAct .n.c-ss:not(.z){font-weight:700}#bAct .n.c-ss.z{color:var(--ink3)}#bAct .lb{white-space:normal;line-height:1.25}#bAct .h.c-ss{white-space:normal}
 .bars .h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);border-bottom:2px solid var(--line);padding-bottom:4px;text-align:right}.bars .h.l{text-align:left}
 .bars .so{background:none;border:0;border-bottom:2px solid var(--line);font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:0 0 4px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}.bars .so:hover,.bars .so.on{color:var(--navy)}.bars .so .fl{font-size:10px;opacity:.55;margin-left:2px}.bars .so.on .fl{opacity:1}
 .bars .n{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink)}.bars .n.z{color:var(--ink3)}.bars .n.c-fa{font-weight:700;color:var(--navy)}.bars .n.c-fa.z{font-weight:400;color:var(--ink3)}.bars .n.c-pd{color:var(--ink2)}
@@ -113,7 +114,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.fa{font-weig
   .toolbar label:has(.seg){grid-column:1/-1}.seg{width:100%;display:flex}.seg button{flex:1 1 0;padding:6px 6px;font-size:12.5px;line-height:1.2;white-space:normal}
   .legend{font-size:12px;gap:4px 10px}.legend .lgb,.legend .sep{display:none}
   .bars{grid-template-columns:1fr 1fr 1fr minmax(96px,1.3fr);gap:2px 10px}.bars .c-pd{display:none}.bars .lb,.bars .so.l:first-child{grid-column:1/-1}.bars .lb{margin-top:8px}.bars .so.l:first-child{border-bottom:0;padding-bottom:0}.bars>div:has(.chip){justify-self:end}.bars .so[data-k=av]{text-align:right}
-  #bAct .nm{display:none}#bAct{grid-template-columns:max-content 1fr 1fr 1fr max-content;gap:7px 12px}#bAct .lb,#bAct .so.l:first-child{grid-column:auto}#bAct .lb{margin-top:0;font-size:14px}#bAct .so.l:first-child{border-bottom:2px solid var(--line);padding-bottom:4px}
+  #bAct .nm{display:none}#bAct{grid-template-columns:max-content repeat(4,minmax(0,1fr)) max-content;gap:7px 6px}#bAct .lb,#bAct .so.l:first-child{grid-column:auto}#bAct .lb{margin-top:0;font-size:14px}#bAct .so.l:first-child{border-bottom:2px solid var(--line);padding-bottom:4px}
   .bars .lb{white-space:normal;font-size:13px;line-height:1.3}.bars .n{font-size:13px}.bars .h{font-size:10px}
   .bars .c-ev,.bars .c-dg,.bars .track{display:none}
   .chip{font-size:12.5px;padding:2px 7px}
@@ -251,7 +252,7 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
 .duo{grid-template-columns:minmax(0,1fr)}
 .duo>.module{min-width:0}
 @media screen and (max-width:400px){
-  #bAct{grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,.55fr)) minmax(64px,1fr);column-gap:5px}
+  #bAct{grid-template-columns:minmax(0,1.05fr) repeat(4,minmax(0,.55fr)) minmax(60px,1fr);column-gap:4px}
   #bAct :is(.h,.lb){overflow-wrap:anywhere;white-space:normal}
   #bAct .chip{padding-inline:3px;max-width:100%;white-space:normal}
 }
@@ -322,6 +323,7 @@ a.ac:hover{border-color:currentColor}.ac .x{font-size:11px;opacity:.8}
       </div>
       <div class="legend" id="leg1"></div>
       <div class="bars" id="bAct"></div>
+      <p class="sub" style="font-size:12px;margin:8px 0 0">Sin soporte: digitadas en SISA cuyo PDF no se ha localizado. No reduce el avance. —: no aplica o corte sin auditoría de soportes.</p>
     </div></section>
 
   <section class="module" id="m6"><div class="mh"><h2>Viviendas 7.11</h2><p class="res" id="r6"></p></div>
@@ -652,20 +654,21 @@ $('salir').addEventListener('click',async function(){await fetch('/api/paer/logi
 // Suma prog/evid/dig de las filas de detalle por una llave
 function agrupar(rows,key){
   var A=Object.create(null);rows.forEach(function(r){
-    var k=key(r),a=A[k]=A[k]||{k:k,prog:0,evid:0,dig:0,cuenta:0,faltanProg:0,extraProg:0,digMeta:0,evidMeta:0},v=creditoPAER(r);
-    a.prog+=r.prog;a.evid+=r.evid;a.dig+=r.dig;a.cuenta+=v.cuenta;a.faltanProg+=v.faltan;a.extraProg+=v.extra;a.digMeta+=v.d;a.evidMeta+=v.e;
+    var k=key(r),a=A[k]=A[k]||{k:k,prog:0,evid:0,dig:0,cuenta:0,faltanProg:0,extraProg:0,digMeta:0,evidMeta:0,sin_soporte:0,soporteCompleto:true},v=creditoPAER(r);
+    a.prog+=r.prog;a.evid+=r.evid;a.dig+=r.dig;a.cuenta+=v.cuenta;a.faltanProg+=v.faltan;a.extraProg+=v.extra;a.digMeta+=v.d;a.evidMeta+=v.e;if(Number.isSafeInteger(r.sin_soporte)&&r.sin_soporte>=0)a.sin_soporte+=r.sin_soporte;else a.soporteCompleto=false;
   });
   return Object.keys(A).map(function(k){var a=A[k];a.av=a.prog?a.cuenta/a.prog:0;return a});
 }
 function ordenar(L,o,nom){if(o==='asc')L.sort(function(a,b){return a.av-b.av||a.prog-b.prog});else if(o==='desc')L.sort(function(a,b){return b.av-a.av||b.prog-a.prog});else if(o==='nom')L.sort(function(a,b){return nom(a).localeCompare(nom(b),'es')});return L}
 function chip(av,prog,cuenta){if(!prog)return '<span class="chip na"><span>Sin programación</span></span>';var n=nivel(av);return '<span class="chip '+n.c+'" title="'+n.t+'"><span>'+etiquetaAvancePAER(cuenta,prog)+'</span></span>'}
 function hs(m,k,t,c){var o=ORD[m],on=o.k===k,fl=on?(o.d>0?'▲':'▼'):'↕';return '<button type="button" class="h so '+c+(on?' on':'')+'" data-m="'+m+'" data-k="'+k+'" title="Ordenar por '+t.toLowerCase()+'" aria-label="Ordenar por '+t.toLowerCase()+'">'+t+' <span class="fl">'+fl+'</span></button>'}
+function valorSinSoporte(a){return a.v711||!a.soporteCompleto||['7.4','7.5','7.9','7.11'].includes(a.k)?null:a.sin_soporte;}
 function filas(L,label,tit,m,tipF){
   if(!L.length)return '<p class="empty">Sin programación para este filtro.</p>';
-  function num(v,c,a,k){var t=(v&&tipF&&k)?tipF(a,k):'';return '<div class="n '+(c||'')+(v?'':' z')+(t?' tp':'')+'"'+(t?' data-tip="'+esc(t)+'"':'')+'>'+(t?'<span>'+v+'</span>':v)+'</div>'}
-  return hs(m,'lab',tit,'l')+'<div class="h">Prog.</div><div class="h">Ejec.</div><div class="h c-ev" title="Actividades con evidencia validada pendientes de digitación en SISA">Sin digitar</div><div class="h c-dg">Digit.</div><div class="h c-fa" title="Visitas programadas que aún no tienen evidencia ni digitación">Faltan</div>'+(m==='m2'?'<div class="h" title="Actividades por encima de la meta del mismo municipio y código">Excedente</div>':'')+'<div class="h track-h c-ev"></div>'+hs(m,'av','Cumplimiento','l')+
+  function num(v,c,a,k){if(v==='—'&&c==='c-ss')return '<div class="n c-ss z" title="No aplica o corte sin auditoría">—</div>';var t=(v&&tipF&&k)?tipF(a,k):'';return '<div class="n '+(c||'')+(v?'':' z')+(t?' tp':'')+'"'+(t?' data-tip="'+esc(t)+'"':'')+'>'+(t?'<span>'+v+'</span>':v)+'</div>'}
+  return hs(m,'lab',tit,'l')+'<div class="h">Prog.</div><div class="h">Ejec.</div><div class="h c-ev" title="Actividades con evidencia validada pendientes de digitación en SISA">Sin digitar</div><div class="h c-dg">Digit.</div>'+(m==='m1'?'<div class="h c-ss" title="Digitadas en SISA sin acta localizada; no resta avance">Sin soporte</div>':'')+'<div class="h c-fa" title="Visitas programadas que aún no tienen evidencia ni digitación">Faltan</div>'+(m==='m2'?'<div class="h" title="Actividades por encima de la meta del mismo municipio y código">Excedente</div>':'')+'<div class="h track-h c-ev"></div>'+hs(m,'av','Cumplimiento','l')+
    L.map(function(a){var t=a.prog||1;var digGraf=a.v711?(a.meta711?a.meta711.contabilizadas:0):a.digMeta!=null?a.digMeta:a.dig;var evidGraf=a.evidMeta!=null?a.evidMeta:a.evid;
-    return label(a)+num(a.prog)+num(a.evid+a.dig)+num(a.evid,'c-ev',a,'ev')+num(a.dig,'c-dg')+(function(){var f=a.v711?(a.meta711?a.meta711.pendientes:'—'):(a.faltanProg!=null?a.faltanProg:faltanProgramacion(a));return m==='m2'&&f>0?'<div class="n c-fa"><a class="enlace-pendientes" href="#m4" data-pendiente-prof="'+esc(a.k)+'" aria-label="'+esc('Ver '+f+' actividades pendientes de '+profNom(a.k))+'">'+f+'</a></div>':num(f,'c-fa',a,'fa')})()+
+    return label(a)+num(a.prog)+num(a.evid+a.dig)+num(a.evid,'c-ev',a,'ev')+num(a.dig,'c-dg')+(m==='m1'?num(valorSinSoporte(a)===null?'—':valorSinSoporte(a),'c-ss',a,'ss'):'')+(function(){var f=a.v711?(a.meta711?a.meta711.pendientes:'—'):(a.faltanProg!=null?a.faltanProg:faltanProgramacion(a));return m==='m2'&&f>0?'<div class="n c-fa"><a class="enlace-pendientes" href="#m4" data-pendiente-prof="'+esc(a.k)+'" aria-label="'+esc('Ver '+f+' actividades pendientes de '+profNom(a.k))+'">'+f+'</a></div>':num(f,'c-fa',a,'fa')})()+
       (m==='m2'?(a.extraProg?'<div class="n"><span class="excedente-detalle" tabindex="0" title="'+esc(a.extraDetalle)+'" aria-label="'+esc(a.extraDetalle.replace(/\n/g,'; '))+'">'+a.extraProg+'</span></div>':num(0)):'')+
       '<div class="track" title="'+(a.v711?'Ejecución oficial ':'Digitadas ')+a.dig+(a.meta711?' · '+a.meta711.contabilizadas+' cuentan para la meta':'')+' · Sin digitar (acta recibida) '+a.evid+' · Programadas '+a.prog+(a.faltanProg!=null?' · Cuentan para la meta '+(a.prog-a.faltanProg):'')+'"><i style="width:'+(100*digGraf/t)+'%;background:var(--dig)"></i><i style="width:'+(100*evidGraf/t)+'%;background:var(--evid)"></i></div>'+
       '<div>'+(a.v711?badgeMeta711(a.meta711?a.meta711.contabilizadas:null,a.prog,a.meta711?a.meta711.excedentes:0):chip(a.av,a.prog,a.cuenta))+'</div>'}).join('');
@@ -1400,11 +1403,11 @@ function llenarMun(){
 // Resumen de pendientes (sin digitar / faltan) por ARO y profesional para el recuadro emergente
 function resumenPend(rows,k,tit,celda){
   var A={},tot=0,extra=0;
-  rows.forEach(function(r){var v=k==='ev'?r.evid:Math.max(0,r.prog-r.evid-r.dig);if(k==='fa')extra+=Math.max(0,r.evid+r.dig-r.prog);if(!v)return;
+  rows.forEach(function(r){var v=k==='ss'?(r.sin_soporte||0):k==='ev'?r.evid:Math.max(0,r.prog-r.evid-r.dig);if(k==='fa')extra+=Math.max(0,r.evid+r.dig-r.prog);if(!v)return;
     var aro=String((PROF[r.pid]&&PROF[r.pid].aro)||r.aro||'Sin ARO').replace(/^\d+\s*-\s*/,'');
     var g=A[aro]=A[aro]||{n:0,p:{}};g.n+=v;g.p[r.prof||r.pid]=(g.p[r.prof||r.pid]||0)+v;tot+=v});
   if(!tot)return '';
-  var h='<b>'+esc(tit)+' · '+(k==='ev'?'Sin digitar':'Faltan')+' '+(celda==null?tot:celda)+'</b>';
+  var h='<b>'+esc(tit)+' · '+(k==='ss'?'Sin soporte':k==='ev'?'Sin digitar':'Faltan')+' '+(celda==null?tot:celda)+'</b>';
   Object.keys(A).sort(function(a,b){return A[b].n-A[a].n}).forEach(function(aro){var g=A[aro],ps=Object.keys(g.p).sort(function(a,b){return g.p[b]-g.p[a]});
     h+='<br><b>'+esc(aro)+': '+g.n+'</b> · '+ps.slice(0,3).map(function(n){return esc(n)+' '+g.p[n]}).join(', ')+(ps.length>3?', +'+(ps.length-3)+' más':'')});
   if(k==='fa'&&celda!=null&&celda!==tot)h+='<br><span style="opacity:.85">Pendientes por municipio: '+tot+'. Se descuentan '+(tot-celda)+' visitas hechas de más (sin programación en el censo).</span>';
@@ -1434,9 +1437,9 @@ function m1(paraExcel){
   if(ordenSel('m1')==='lab-')L.reverse();else ordenar(L,ordenSel('m1'));
   var lineas=TOT?L.concat([TOT]):L;
   if(paraExcel===true){
-    var f=[['Código','Actividad','Programadas','Ejecutadas con evidencia','Evidencia sin digitar','SISA (7.1–7.10) / Planeación (7.11)','Cuentan para avance','Faltan','Excedente','Avance con evidencia']];
-    lineas.forEach(function(a){f.push([a===TOT?'':a.k,a===TOT?'Subtotal 7.1 a 7.10 según filtros':nombreAct(a.k),a.prog,a.evid+a.dig,a.evid,a.dig,a.cuenta,a.faltanProg,a.extraProg,proporcionPAER(a.cuenta,a.prog)])});
-    exportarVistaPAER('Avance por actividad',f,[11,66,15,23,23,16,21,13,13,22],[9]);return;
+    var f=[['Código','Actividad','Programadas','Ejecutadas con evidencia','Evidencia sin digitar','SISA (7.1–7.10) / Planeación (7.11)','Sin soporte','Cuentan para avance','Faltan','Excedente','Avance con evidencia']];
+    lineas.forEach(function(a){f.push([a===TOT?'':a.k,a===TOT?'Subtotal 7.1 a 7.10 según filtros':nombreAct(a.k),a.prog,a.evid+a.dig,a.evid,a.dig,valorSinSoporte(a),a.cuenta,a.faltanProg,a.extraProg,proporcionPAER(a.cuenta,a.prog)])});
+    exportarVistaPAER('Avance por actividad',f,[11,66,15,23,23,16,16,21,13,13,22],[10]);return;
   }
   $('bAct').innerHTML=filas(lineas,function(a){
     if(a===TOT)return '<div class="sepr"></div><div class="lb tot">Subtotal 7.1 a 7.10</div>';
